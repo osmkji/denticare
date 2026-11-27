@@ -126,10 +126,18 @@ class PatientController extends Controller
             'dentalActs.dentist',
             'documents',
             'payments.recordedBy',
+            'prescriptions.dentist',
         ]);
+
+        $medications = \App\Models\Medication::where('cabinet_id', auth()->user()->cabinet_id)
+            ->orWhereNull('cabinet_id')
+            ->orderBy('category')
+            ->orderBy('name')
+            ->get();
 
         return Inertia::render('Patients/Show', [
             'patient' => $patient,
+            'medications' => $medications,
         ]);
     }
 

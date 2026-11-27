@@ -84,31 +84,31 @@ export default function ToothActionModal({
 
     return (
         <Modal show={show} onClose={onClose} maxWidth="2xl">
-            <div className="p-6 sm:p-8 bg-white rounded-3xl">
+            <div className="p-6 sm:p-8 bg-white dark:bg-slate-900 border dark:border-slate-800 text-slate-800 dark:text-slate-100 rounded-3xl transition-colors duration-200">
                 {/* Header */}
-                <div className="flex items-start justify-between pb-4 border-b border-slate-100">
+                <div className="flex items-start justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
                     <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-[#0f4c5c] text-white flex items-center justify-center font-mono font-black text-xl shadow-md">
+                        <div className="w-12 h-12 rounded-2xl bg-[#0f4c5c] dark:bg-[#146c82] text-white flex items-center justify-center font-mono font-black text-xl shadow-md">
                             {toothNumber || '—'}
                         </div>
                         <div>
                             <span className="text-[11px] font-black uppercase tracking-wider text-[#2a9d8f]">
                                 Dossier Clinique • Odontogramme
                             </span>
-                            <h2 className="text-lg font-black text-[#0f4c5c]">
+                            <h2 className="text-lg font-black text-[#0f4c5c] dark:text-cyan-300">
                                 Dent #{toothNumber} : {toothName}
                             </h2>
                             {currentStatus && (
-                                <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
-                                    <span className="font-bold text-slate-700">État actuel :</span>
-                                    <span className="font-extrabold capitalize text-slate-900">
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
+                                    <span className="font-bold text-slate-700 dark:text-slate-300">État actuel :</span>
+                                    <span className="font-extrabold capitalize text-slate-900 dark:text-white">
                                         {ACT_CONFIG[currentStatus.act_type]?.label || currentStatus.act_type}
                                     </span>
                                     <span>•</span>
                                     <span className={`px-2 py-0.2 rounded-full text-[10px] font-black ${
                                         currentStatus.status === 'completed'
-                                            ? 'bg-emerald-100 text-emerald-800'
-                                            : 'bg-amber-100 text-amber-800'
+                                            ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300'
+                                            : 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300'
                                     }`}>
                                         {currentStatus.status === 'completed' ? 'Réalisé' : 'À faire'}
                                     </span>
@@ -120,7 +120,7 @@ export default function ToothActionModal({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 hover:bg-slate-200 transition"
+                        className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
                     >
                         ✕
                     </button>
@@ -130,7 +130,7 @@ export default function ToothActionModal({
                 <form onSubmit={handleSubmit} className="mt-5 space-y-5">
                     {/* Choix de l'état / type d'acte avec boutons colorés */}
                     <div>
-                        <label className="block text-xs font-black uppercase tracking-wider text-slate-500 mb-2">
+                        <label className="block text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
                             Sélectionner le diagnostic ou l'acte dentaire :
                         </label>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -144,8 +144,8 @@ export default function ToothActionModal({
                                         onClick={() => handleSelectType(key)}
                                         className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-bold transition text-left ${
                                             isSelected
-                                                ? 'ring-2 ring-[#0f4c5c] ring-offset-1 bg-slate-50 border-slate-400 text-slate-900 shadow-xs'
-                                                : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                                                ? 'ring-2 ring-[#0f4c5c] dark:ring-cyan-400 ring-offset-1 dark:ring-offset-slate-900 bg-slate-50 dark:bg-slate-800 border-slate-400 dark:border-slate-600 text-slate-900 dark:text-white shadow-xs'
+                                                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
                                         }`}
                                     >
                                         <span
@@ -162,7 +162,7 @@ export default function ToothActionModal({
                     {/* Description et Prix en DH */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="sm:col-span-2">
-                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                                 Libellé de l'acte / Soin *
                             </label>
                             <input
@@ -170,7 +170,7 @@ export default function ToothActionModal({
                                 required
                                 value={data.description}
                                 onChange={(e) => setData('description', e.target.value)}
-                                className="w-full text-xs rounded-xl border-slate-200 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
+                                className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
                                 placeholder="Ex: Obturation composite 2 faces"
                             />
                             {errors.description && (
@@ -179,7 +179,7 @@ export default function ToothActionModal({
                         </div>
 
                         <div>
-                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                                 Tarif prévu (DH) *
                             </label>
                             <div className="relative">
@@ -190,7 +190,7 @@ export default function ToothActionModal({
                                     required
                                     value={data.price}
                                     onChange={(e) => setData('price', e.target.value)}
-                                    className="w-full text-xs rounded-xl border-slate-200 focus:border-[#2a9d8f] focus:ring-[#2a9d8f] pr-10 font-bold"
+                                    className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-[#2a9d8f] focus:ring-[#2a9d8f] pr-10 font-bold"
                                 />
                                 <span className="absolute right-3 top-2.5 text-xs font-bold text-slate-400">
                                     DH
@@ -205,7 +205,7 @@ export default function ToothActionModal({
                     {/* Statut : À faire vs Réalisé */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                                 Statut de l'acte
                             </label>
                             <div className="grid grid-cols-2 gap-2">
@@ -215,7 +215,7 @@ export default function ToothActionModal({
                                     className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
                                         data.status === 'planned'
                                             ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
-                                            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                                     }`}
                                 >
                                     À faire (Plan)
@@ -226,7 +226,7 @@ export default function ToothActionModal({
                                     className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
                                         data.status === 'completed'
                                             ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
-                                            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                                     }`}
                                 >
                                     Réalisé
@@ -236,14 +236,14 @@ export default function ToothActionModal({
 
                         {data.status === 'completed' && (
                             <div>
-                                <label className="block text-xs font-bold text-slate-700 mb-1">
+                                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                                     Date de réalisation
                                 </label>
                                 <input
                                     type="date"
                                     value={data.performed_at}
                                     onChange={(e) => setData('performed_at', e.target.value)}
-                                    className="w-full text-xs rounded-xl border-slate-200 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
+                                    className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
                                 />
                             </div>
                         )}
@@ -251,31 +251,31 @@ export default function ToothActionModal({
 
                     {/* Notes Cliniques */}
                     <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                             Notes cliniques & observations
                         </label>
                         <textarea
                             rows="2"
                             value={data.clinical_notes}
                             onChange={(e) => setData('clinical_notes', e.target.value)}
-                            className="w-full text-xs rounded-xl border-slate-200 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
+                            className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
                             placeholder="Observations au fauteuil, profondeur de la lésion, matériaux utilisés..."
                         />
                     </div>
 
                     {/* Boutons d'action */}
-                    <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+                    <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs transition"
+                            className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold text-xs transition"
                         >
                             Annuler
                         </button>
                         <button
                             type="submit"
                             disabled={processing}
-                            className="px-5 py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#0f4c5c]/90 text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2"
+                            className="px-5 py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#0f4c5c]/90 dark:bg-[#146c82] dark:hover:bg-[#0f4c5c] text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2"
                         >
                             <span>+ Ajouter au Plan de Traitement</span>
                             <span className="font-mono bg-white/20 px-2 py-0.5 rounded text-[11px]">
@@ -287,15 +287,15 @@ export default function ToothActionModal({
 
                 {/* Historique des actes enregistrés sur cette dent spécifique */}
                 {toothActs.length > 0 && (
-                    <div className="mt-6 pt-5 border-t border-slate-100">
-                        <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">
+                    <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
+                        <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
                             Historique des actes sur la Dent #{toothNumber} ({toothActs.length}) :
                         </h3>
                         <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                             {toothActs.map((act) => (
                                 <div
                                     key={act.id}
-                                    className="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs"
+                                    className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs"
                                 >
                                     <div>
                                         <div className="flex items-center gap-2">
@@ -303,17 +303,17 @@ export default function ToothActionModal({
                                                 className="w-2.5 h-2.5 rounded-full"
                                                 style={{ backgroundColor: ACT_CONFIG[act.act_type]?.color || '#94a3b8' }}
                                             />
-                                            <span className="font-black text-slate-900">{act.description}</span>
-                                            <span className="font-bold text-[#0f4c5c] font-mono">
+                                            <span className="font-black text-slate-900 dark:text-white">{act.description}</span>
+                                            <span className="font-bold text-[#0f4c5c] dark:text-cyan-300 font-mono">
                                                 {Number(act.price).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} DH
                                             </span>
                                         </div>
                                         {act.clinical_notes && (
-                                            <p className="text-[11px] text-slate-500 mt-0.5 italic">
+                                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 italic">
                                                 « {act.clinical_notes} »
                                             </p>
                                         )}
-                                        <p className="text-[10px] text-slate-400 mt-0.5">
+                                        <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
                                             {act.performed_at
                                                 ? `Réalisé le ${new Date(act.performed_at).toLocaleDateString('fr-FR')}`
                                                 : 'Planifié dans le plan de traitement'}
@@ -326,8 +326,8 @@ export default function ToothActionModal({
                                             onClick={() => handleToggleStatus(act)}
                                             className={`px-2.5 py-1 rounded-lg font-bold text-[11px] transition ${
                                                 act.status === 'completed'
-                                                    ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                                                    : 'bg-amber-100 text-amber-800 hover:bg-amber-200'
+                                                    ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-900'
+                                                    : 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900'
                                             }`}
                                             title={
                                                 act.status === 'completed'
@@ -342,7 +342,7 @@ export default function ToothActionModal({
                                             <button
                                                 type="button"
                                                 onClick={() => handleDeleteAct(act)}
-                                                className="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-100 flex items-center justify-center transition"
+                                                className="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/50 flex items-center justify-center transition"
                                                 title="Supprimer cet acte"
                                             >
                                                 ✕

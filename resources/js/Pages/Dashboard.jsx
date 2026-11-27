@@ -40,25 +40,25 @@ function WaitingStopwatch({ arrivedAt, status }) {
     const formattedTime = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 
     // Code couleur d'alerte selon l'attente
-    let colorClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    let colorClass = 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
     let icon = '⏱️';
 
     if (status === 'in_chair') {
-        colorClass = 'bg-[#2a9d8f]/10 text-[#0f4c5c] border-[#2a9d8f]/30';
+        colorClass = 'bg-[#2a9d8f]/10 dark:bg-[#2a9d8f]/20 text-[#0f4c5c] dark:text-cyan-300 border-[#2a9d8f]/30 dark:border-[#2a9d8f]/40';
         icon = '🦷';
     } else if (minutes >= 30) {
-        colorClass = 'bg-rose-50 text-rose-700 border-rose-200 animate-pulse';
+        colorClass = 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800 animate-pulse';
         icon = '⚠️';
     } else if (minutes >= 15) {
-        colorClass = 'bg-amber-50 text-amber-700 border-amber-200';
+        colorClass = 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800';
         icon = '⏳';
     }
 
     return (
-        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold border ${colorClass}`}>
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold border transition-colors ${colorClass}`}>
             <span>{icon}</span>
             <span>{formattedTime}</span>
-            <span className="text-[10px] font-sans font-medium text-slate-500">
+            <span className="text-[10px] font-sans font-medium text-slate-500 dark:text-slate-400">
                 ({minutes} min)
             </span>
         </span>
@@ -109,19 +109,19 @@ export default function Dashboard({
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div>
                         <div className="flex items-center gap-2">
-                            <span className="text-[11px] font-black uppercase tracking-wider text-[#2a9d8f] bg-[#2a9d8f]/10 px-2.5 py-0.5 rounded-full border border-[#2a9d8f]/20">
+                            <span className="text-[11px] font-black uppercase tracking-wider text-[#2a9d8f] dark:text-[#2a9d8f] bg-[#2a9d8f]/10 dark:bg-[#2a9d8f]/20 px-2.5 py-0.5 rounded-full border border-[#2a9d8f]/20 dark:border-[#2a9d8f]/40">
                                 {user.is_dentist ? 'Espace Praticien Dentiste' : 'Espace Assistante & Accueil'}
                             </span>
-                            <span className="text-xs text-slate-300">•</span>
-                            <span className="text-xs text-slate-500 font-medium">Cabinet DentiCare</span>
+                            <span className="text-slate-300 dark:text-slate-700">•</span>
+                            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Cabinet DentiCare</span>
                         </div>
-                        <h1 className="text-2xl font-black text-[#0f4c5c] mt-1">
+                        <h1 className="text-2xl font-black text-[#0f4c5c] dark:text-cyan-300 mt-1">
                             Tableau de Bord & Salle d'Attente
                         </h1>
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                        <span className="text-xs text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200 font-medium shadow-xs">
+                        <span className="text-xs text-slate-500 dark:text-slate-300 bg-white dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 font-medium shadow-xs">
                             Aujourd'hui : <strong>{new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</strong>
                         </span>
                     </div>
@@ -138,69 +138,69 @@ export default function Dashboard({
             {/* 1. LES 3 CARTES KPIS DU JOUR EN HAUT */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
                 {/* KPI 1 : Nombre de RDV prévus aujourd'hui */}
-                <div className="p-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm relative overflow-hidden group hover:border-[#0f4c5c]/40 transition">
+                <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm relative overflow-hidden group hover:border-[#0f4c5c]/40 dark:hover:border-cyan-500/40 transition-all duration-200">
                     <div className="flex items-center justify-between">
-                        <span className="text-xs font-black uppercase tracking-wider text-slate-400">
+                        <span className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
                             Planning du Jour
                         </span>
-                        <div className="w-10 h-10 rounded-xl bg-[#0f4c5c]/10 text-[#0f4c5c] flex items-center justify-center font-bold">
+                        <div className="w-10 h-10 rounded-xl bg-[#0f4c5c]/10 dark:bg-[#146c82]/30 text-[#0f4c5c] dark:text-cyan-300 flex items-center justify-center font-bold">
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                         </div>
                     </div>
                     <div className="mt-3 flex items-baseline gap-2">
-                        <span className="text-3xl font-black text-[#0f4c5c]">
+                        <span className="text-3xl font-black text-[#0f4c5c] dark:text-cyan-300">
                             {kpis.scheduled_today}
                         </span>
-                        <span className="text-xs font-bold text-slate-400">rendez-vous prévus</span>
+                        <span className="text-xs font-bold text-slate-400 dark:text-slate-500">rendez-vous prévus</span>
                     </div>
-                    <p className="mt-2 text-xs text-slate-500 flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#0f4c5c]"></span>
+                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#0f4c5c] dark:bg-cyan-400"></span>
                         <span>Total des consultations programmées pour aujourd'hui</span>
                     </p>
                 </div>
 
                 {/* KPI 2 : Nombre de patients traités aujourd'hui */}
-                <div className="p-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm relative overflow-hidden group hover:border-[#2a9d8f]/40 transition">
+                <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm relative overflow-hidden group hover:border-[#2a9d8f]/40 dark:hover:border-[#2a9d8f]/60 transition-all duration-200">
                     <div className="flex items-center justify-between">
-                        <span className="text-xs font-black uppercase tracking-wider text-slate-400">
+                        <span className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
                             Patients Traités
                         </span>
-                        <div className="w-10 h-10 rounded-xl bg-[#2a9d8f]/10 text-[#2a9d8f] flex items-center justify-center font-bold">
+                        <div className="w-10 h-10 rounded-xl bg-[#2a9d8f]/10 dark:bg-[#2a9d8f]/20 text-[#2a9d8f] dark:text-[#2a9d8f] flex items-center justify-center font-bold">
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                             </svg>
                         </div>
                     </div>
                     <div className="mt-3 flex items-baseline gap-2">
-                        <span className="text-3xl font-black text-[#2a9d8f]">
+                        <span className="text-3xl font-black text-[#2a9d8f] dark:text-[#2a9d8f]">
                             {kpis.treated_today}
                         </span>
-                        <span className="text-xs font-bold text-slate-400">soins terminés</span>
+                        <span className="text-xs font-bold text-slate-400 dark:text-slate-500">soins terminés</span>
                     </div>
-                    <p className="mt-2 text-xs text-slate-500 flex items-center gap-1.5">
+                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#2a9d8f]"></span>
                         <span>Patients passés au fauteuil et validés</span>
                     </p>
                 </div>
 
                 {/* KPI 3 : Recettes encaissées du jour (en DH) */}
-                <div className="p-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm relative overflow-hidden group hover:border-[#2a9d8f]/40 transition">
+                <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm relative overflow-hidden group hover:border-[#2a9d8f]/40 dark:hover:border-emerald-500/40 transition-all duration-200">
                     <div className="flex items-center justify-between">
-                        <span className="text-xs font-black uppercase tracking-wider text-slate-400">
+                        <span className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
                             Recettes du Jour
                         </span>
-                        <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold">
                             <span className="font-extrabold text-xs">DH</span>
                         </div>
                     </div>
                     <div className="mt-3 flex items-baseline gap-2">
-                        <span className="text-3xl font-black text-slate-900">
+                        <span className="text-3xl font-black text-slate-900 dark:text-white">
                             {kpis.revenue_today_formatted}
                         </span>
                     </div>
-                    <p className="mt-2 text-xs text-slate-500 flex items-center gap-1.5">
+                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                         <span>Caisse journalière collectée en Dirhams ({kpis.currency})</span>
                     </p>
@@ -208,38 +208,42 @@ export default function Dashboard({
             </div>
 
             {/* 2. FILE D'ATTENTE INTERACTIVE DU JOUR */}
-            <div className="p-6 bg-white rounded-3xl border border-slate-200/90 shadow-sm mb-8">
+            <div className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm mb-8 transition-colors duration-200">
                 {/* En-tête de la File d'attente */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
                     <div>
                         <div className="flex items-center gap-2.5">
                             <div className="w-3 h-3 rounded-full bg-[#2a9d8f] animate-ping" />
-                            <h2 className="text-lg font-black text-[#0f4c5c]">
+                            <h2 className="text-lg font-black text-[#0f4c5c] dark:text-cyan-300">
                                 File d'Attente Interactive & Fauteuil de Soins
                             </h2>
-                            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#0f4c5c]/10 text-[#0f4c5c]">
+                            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#0f4c5c]/10 dark:bg-[#146c82]/30 text-[#0f4c5c] dark:text-cyan-300">
                                 {todayQueue.length} patient(s)
                             </span>
                         </div>
-                        <p className="text-xs text-slate-500 mt-1">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                             Suivi du flux patient en temps réel avec chronomètre d'attente et progression en 1 clic : <strong>En salle d'attente</strong> → <strong>Au fauteuil</strong> → <strong>Terminé</strong>.
                         </p>
                     </div>
 
                     {/* Filtres d'état */}
-                    <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                    <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl text-xs font-bold">
                         <button
                             onClick={() => setStatusFilter('all')}
-                            className={`px-3 py-1.5 rounded-lg transition ${
-                                statusFilter === 'all' ? 'bg-white text-[#0f4c5c] shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                            className={`px-3 py-1.5 rounded-lg transition-colors ${
+                                statusFilter === 'all'
+                                    ? 'bg-white dark:bg-slate-700 text-[#0f4c5c] dark:text-cyan-200 shadow-xs'
+                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
                             Tous ({todayQueue.length})
                         </button>
                         <button
                             onClick={() => setStatusFilter('waiting')}
-                            className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 ${
-                                statusFilter === 'waiting' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                            className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+                                statusFilter === 'waiting'
+                                    ? 'bg-amber-500 text-white shadow-xs'
+                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
                             <span>Attente</span>
@@ -247,16 +251,20 @@ export default function Dashboard({
                         </button>
                         <button
                             onClick={() => setStatusFilter('in_chair')}
-                            className={`px-3 py-1.5 rounded-lg transition ${
-                                statusFilter === 'in_chair' ? 'bg-[#2a9d8f] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                            className={`px-3 py-1.5 rounded-lg transition-colors ${
+                                statusFilter === 'in_chair'
+                                    ? 'bg-[#2a9d8f] text-white shadow-xs'
+                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
                             Au Fauteuil ({inChairAppointment ? 1 : 0})
                         </button>
                         <button
                             onClick={() => setStatusFilter('completed')}
-                            className={`px-3 py-1.5 rounded-lg transition ${
-                                statusFilter === 'completed' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                            className={`px-3 py-1.5 rounded-lg transition-colors ${
+                                statusFilter === 'completed'
+                                    ? 'bg-emerald-600 text-white shadow-xs'
+                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
                             Terminés ({kpis.treated_today})
@@ -266,8 +274,8 @@ export default function Dashboard({
 
                 {/* Tableau interactif de la File d'attente */}
                 <div className="mt-5 overflow-x-auto">
-                    <table className="w-full text-left text-sm text-slate-600">
-                        <thead className="bg-[#f8fafc] text-[11px] uppercase tracking-wider text-slate-400 font-extrabold border-b border-slate-200">
+                    <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                        <thead className="bg-[#f8fafc] dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-400 font-extrabold border-b border-slate-200 dark:border-slate-800">
                             <tr>
                                 <th className="px-5 py-3.5">Heure</th>
                                 <th className="px-5 py-3.5">Patient</th>
@@ -277,10 +285,10 @@ export default function Dashboard({
                                 <th className="px-5 py-3.5 text-right">Progression 1-Clic</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                             {filteredQueue.length === 0 ? (
                                 <tr>
-                                    <td colSpan="6" className="px-6 py-12 text-center text-slate-400 text-xs">
+                                    <td colSpan="6" className="px-6 py-12 text-center text-slate-400 dark:text-slate-500 text-xs">
                                         Aucun patient dans cette vue pour le moment.
                                     </td>
                                 </tr>
@@ -294,20 +302,20 @@ export default function Dashboard({
                                     return (
                                         <tr
                                             key={apt.id}
-                                            className={`transition ${
+                                            className={`transition-colors ${
                                                 isInChair
-                                                    ? 'bg-[#2a9d8f]/5 font-semibold'
+                                                    ? 'bg-[#2a9d8f]/5 dark:bg-[#2a9d8f]/10 font-semibold'
                                                     : isWaiting
-                                                    ? 'hover:bg-amber-50/50'
-                                                    : 'hover:bg-slate-50/80'
+                                                    ? 'hover:bg-amber-50/50 dark:hover:bg-amber-950/20'
+                                                    : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'
                                             }`}
                                         >
                                             {/* Heure prévue */}
                                             <td className="px-5 py-4 whitespace-nowrap">
-                                                <div className="font-mono font-bold text-xs text-slate-800 bg-slate-100 px-2 py-1 rounded-lg inline-block">
+                                                <div className="font-mono font-bold text-xs text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-lg inline-block border border-slate-200/60 dark:border-slate-700">
                                                     {new Date(apt.scheduled_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                                                 </div>
-                                                <div className="text-[10px] text-slate-400 mt-0.5">
+                                                <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
                                                     {apt.duration_minutes} min
                                                 </div>
                                             </td>
@@ -316,14 +324,14 @@ export default function Dashboard({
                                             <td className="px-5 py-4">
                                                 <Link
                                                     href={route('patients.show', apt.patient.id)}
-                                                    className="font-bold text-slate-900 hover:text-[#0f4c5c] text-sm block"
+                                                    className="font-bold text-slate-900 dark:text-white hover:text-[#0f4c5c] dark:hover:text-cyan-300 text-sm block"
                                                 >
                                                     {apt.patient.first_name} {apt.patient.last_name}
                                                 </Link>
-                                                <div className="text-xs text-slate-400 mt-0.5 flex items-center gap-2">
+                                                <div className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 flex items-center gap-2">
                                                     <span>{apt.patient.phone || 'Sans tél'}</span>
                                                     {apt.patient.allergies && (
-                                                        <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200">
+                                                        <span className="text-[10px] font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 px-1.5 py-0.2 rounded border border-rose-200 dark:border-rose-800/80">
                                                             ⚠️ Allergie
                                                         </span>
                                                     )}
@@ -332,10 +340,10 @@ export default function Dashboard({
 
                                             {/* Motif de la consultation */}
                                             <td className="px-5 py-4">
-                                                <div className="font-semibold text-slate-800 text-xs">
+                                                <div className="font-semibold text-slate-800 dark:text-slate-200 text-xs">
                                                     {apt.motif || apt.reason}
                                                 </div>
-                                                <div className="text-[11px] text-slate-400">
+                                                <div className="text-[11px] text-slate-400 dark:text-slate-500">
                                                     Dr. {apt.dentist?.name || 'Dr. Sophie Martin'}
                                                 </div>
                                             </td>
@@ -343,7 +351,7 @@ export default function Dashboard({
                                             {/* Badge de statut coloré */}
                                             <td className="px-5 py-4 whitespace-nowrap">
                                                 {isWaiting && (
-                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800">
                                                         <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
                                                         <span>En salle d'attente</span>
                                                     </span>
@@ -354,22 +362,22 @@ export default function Dashboard({
                                                     </span>
                                                 )}
                                                 {isCompleted && (
-                                                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                                                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                                                         <span>✓ Terminé</span>
                                                     </span>
                                                 )}
                                                 {isScheduled && (
-                                                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                                                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                                                         <span>Programmé</span>
                                                     </span>
                                                 )}
                                                 {apt.status === 'no_show' && (
-                                                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                                                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
                                                         <span>Absent (No-show)</span>
                                                     </span>
                                                 )}
                                                 {apt.status === 'cancelled' && (
-                                                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">
+                                                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border dark:border-slate-700">
                                                         <span>Annulé</span>
                                                     </span>
                                                 )}
@@ -438,7 +446,7 @@ export default function Dashboard({
                                                         <button
                                                             type="button"
                                                             onClick={() => updatePatientStatus(apt.id, 'in_chair')}
-                                                            className="text-xs font-semibold text-slate-400 hover:text-slate-600 px-2 py-1"
+                                                            className="text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 px-2 py-1"
                                                             title="Repasser au fauteuil"
                                                         >
                                                             ↩ Rouvrir
@@ -449,7 +457,7 @@ export default function Dashboard({
                                                         <button
                                                             type="button"
                                                             onClick={() => updatePatientStatus(apt.id, 'no_show')}
-                                                            className="text-xs font-semibold text-slate-400 hover:text-rose-600 px-2 py-1"
+                                                            className="text-xs font-semibold text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 px-2 py-1"
                                                             title="Marquer comme absent"
                                                         >
                                                             Absent
@@ -469,18 +477,20 @@ export default function Dashboard({
             {/* Split Row : Fauteuil en cours & Règlements du jour */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Carte Fauteuil de Soins Actif */}
-                <div className="p-6 bg-white rounded-3xl border border-slate-200/90 shadow-sm">
-                    <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm transition-colors duration-200">
+                    <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
                         <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-xl bg-[#2a9d8f]/10 text-[#2a9d8f] flex items-center justify-center font-bold">
+                            <div className="w-8 h-8 rounded-xl bg-[#2a9d8f]/10 dark:bg-[#2a9d8f]/20 text-[#2a9d8f] flex items-center justify-center font-bold">
                                 🦷
                             </div>
-                            <h2 className="text-base font-black text-[#0f4c5c]">
+                            <h2 className="text-base font-black text-[#0f4c5c] dark:text-cyan-300">
                                 Fauteuil de Soins Actif
                             </h2>
                         </div>
                         <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
-                            inChairAppointment ? 'bg-[#2a9d8f] text-white' : 'bg-slate-100 text-slate-500'
+                            inChairAppointment
+                                ? 'bg-[#2a9d8f] text-white'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
                         }`}>
                             {inChairAppointment ? 'En Consultation' : 'Fauteuil Libre'}
                         </span>
@@ -488,16 +498,16 @@ export default function Dashboard({
 
                     <div className="mt-4">
                         {inChairAppointment ? (
-                            <div className="p-4 rounded-2xl bg-[#2a9d8f]/5 border border-[#2a9d8f]/20">
+                            <div className="p-4 rounded-2xl bg-[#2a9d8f]/5 dark:bg-[#2a9d8f]/10 border border-[#2a9d8f]/20 dark:border-[#2a9d8f]/30">
                                 <div className="flex items-start justify-between">
                                     <div>
                                         <p className="text-xs uppercase font-extrabold tracking-wider text-[#2a9d8f]">
                                             Patient en cours de traitement
                                         </p>
-                                        <h3 className="text-lg font-black text-slate-900 mt-0.5">
+                                        <h3 className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
                                             {inChairAppointment.patient.first_name} {inChairAppointment.patient.last_name}
                                         </h3>
-                                        <p className="text-xs text-slate-600 mt-1 font-medium">
+                                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 font-medium">
                                             Motif : {inChairAppointment.motif || inChairAppointment.reason}
                                         </p>
                                         <div className="mt-3 flex items-center gap-3">
@@ -505,7 +515,7 @@ export default function Dashboard({
                                                 arrivedAt={inChairAppointment.arrived_at}
                                                 status="in_chair"
                                             />
-                                            <span className="text-xs text-slate-400">
+                                            <span className="text-xs text-slate-400 dark:text-slate-400">
                                                 Praticien : Dr. {inChairAppointment.dentist?.name || 'Dr. Sophie Martin'}
                                             </span>
                                         </div>
@@ -521,7 +531,7 @@ export default function Dashboard({
                                 </div>
                             </div>
                         ) : (
-                            <div className="py-8 text-center text-slate-400 text-xs">
+                            <div className="py-8 text-center text-slate-400 dark:text-slate-500 text-xs">
                                 Aucun patient n'est actuellement installé au fauteuil.
                                 {waitingRoomPatients.length > 0 && (
                                     <div className="mt-2">
@@ -540,38 +550,38 @@ export default function Dashboard({
                 </div>
 
                 {/* Carte Encaissements du Jour (DH) */}
-                <div className="p-6 bg-white rounded-3xl border border-slate-200/90 shadow-sm">
-                    <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div className="p-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm transition-colors duration-200">
+                    <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
                         <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
+                            <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold">
                                 💳
                             </div>
-                            <h2 className="text-base font-black text-[#0f4c5c]">
+                            <h2 className="text-base font-black text-[#0f4c5c] dark:text-cyan-300">
                                 Encaissements du Jour ({kpis.currency})
                             </h2>
                         </div>
-                        <span className="text-xs font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                        <span className="text-xs font-black text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
                             Total : {kpis.revenue_today_formatted}
                         </span>
                     </div>
 
                     <div className="mt-4 space-y-2.5">
                         {todayPayments.length === 0 ? (
-                            <div className="py-8 text-center text-slate-400 text-xs">
+                            <div className="py-8 text-center text-slate-400 dark:text-slate-500 text-xs">
                                 Aucun encaissement enregistré aujourd'hui.
                             </div>
                         ) : (
                             todayPayments.slice(0, 4).map((pmt) => (
-                                <div key={pmt.id} className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
+                                <div key={pmt.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
                                     <div>
-                                        <span className="font-bold text-slate-900">
+                                        <span className="font-bold text-slate-900 dark:text-white">
                                             {pmt.patient.first_name} {pmt.patient.last_name}
                                         </span>
-                                        <span className="text-slate-400 ml-2 font-mono uppercase text-[10px]">
+                                        <span className="text-slate-400 dark:text-slate-500 ml-2 font-mono uppercase text-[10px]">
                                             ({pmt.payment_method})
                                         </span>
                                     </div>
-                                    <span className="font-black text-emerald-700">
+                                    <span className="font-black text-emerald-700 dark:text-emerald-300">
                                         +{Number(pmt.amount).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} {kpis.currency}
                                     </span>
                                 </div>
@@ -579,10 +589,10 @@ export default function Dashboard({
                         )}
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+                    <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
                         <Link
                             href={route('payments.index')}
-                            className="text-xs font-bold text-[#0f4c5c] hover:text-[#2a9d8f] transition"
+                            className="text-xs font-bold text-[#0f4c5c] dark:text-cyan-400 hover:text-[#2a9d8f] transition"
                         >
                             Accéder à la Facturation Complète →
                         </Link>

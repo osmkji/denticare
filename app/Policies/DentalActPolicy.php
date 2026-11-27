@@ -13,7 +13,7 @@ class DentalActPolicy
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->canViewClinicalNotes();
     }
 
     /**
@@ -21,22 +21,21 @@ class DentalActPolicy
      */
     public function view(User $user, DentalAct $dentalAct): bool
     {
-        return $user->cabinet_id === $dentalAct->cabinet_id;
+        return $user->cabinet_id === $dentalAct->cabinet_id && $user->canViewClinicalNotes();
     }
 
     /**
      * Détermine si l'utilisateur peut créer un acte dentaire.
+     * STRICTEMENT RÉSERVÉ AU DENTISTE.
      */
     public function create(User $user): bool
     {
-        return true;
+        return $user->isDentist();
     }
 
     /**
      * Détermine si l'utilisateur peut modifier un acte dentaire.
-     * Si l'acte est déjà marqué "Réalisé" (completed) :
-     * Seul le chirurgien-dentiste peut le modifier.
-     * L'assistante n'a pas le droit de modifier un acte clinique réalisé.
+     * STRICTEMENT RÉSERVÉ AU DENTISTE.
      */
     public function update(User $user, DentalAct $dentalAct): Response
     {
@@ -44,8 +43,8 @@ class DentalActPolicy
             return Response::deny("Cet acte n'appartient pas à votre cabinet.");
         }
 
-        if ($dentalAct->isCompleted() && ! $user->isDentist()) {
-            return Response::deny("Interdiction : Seul le chirurgien-dentiste peut modifier un acte clinique déjà réalisé.");
+        if (! $user->isDentist()) {
+            return Response::deny("Interdiction : Seul le chirurgien-dentiste est autorisé à modifier ou valider un acte clinique.");
         }
 
         return Response::allow();
@@ -53,6 +52,7 @@ class DentalActPolicy
 
     /**
      * Détermine si l'utilisateur peut supprimer un acte dentaire.
+     * STRICTEMENT RÉSERVÉ AU DENTISTE.
      */
     public function delete(User $user, DentalAct $dentalAct): Response
     {
@@ -61,7 +61,7 @@ class DentalActPolicy
         }
 
         if (! $user->isDentist()) {
-            return Response::deny("Interdiction : Seul le chirurgien-dentiste peut supprimer un acte du dossier clinique.");
+            return Response::deny("Interdiction : Seul le chirurgien-dentiste est autorisé à supprimer un acte clinique.");
         }
 
         return Response::allow();

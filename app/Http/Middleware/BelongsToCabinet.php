@@ -21,6 +21,8 @@ class BelongsToCabinet
             return redirect()->route('login');
         }
 
+        $user->unsetRelation('cabinet');
+
         if (! $user->cabinet_id || ! $user->cabinet) {
             abort(403, "Aucun cabinet dentaire n'est associé à ce compte utilisateur.");
         }

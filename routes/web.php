@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\CabinetController;
 use App\Http\Controllers\ClinicalActController;
@@ -8,7 +9,10 @@ use App\Http\Controllers\DentalActController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientDocumentController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PdfController;
+use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TeamMemberController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -21,7 +25,7 @@ Route::get('/', function () {
 });
 
 // Routes protégées par authentification et par l'isolation du cabinet (Multi-Tenant)
-Route::middleware(['auth', 'verified', 'cabinet'])->group(function () {
+Route::middleware(['auth', 'verified', 'active', 'cabinet'])->group(function () {
     // Tableau de bord DentiCare & KPIs du jour
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/kpis/today', [DashboardController::class, 'getTodayKpis'])->name('kpis.today');
@@ -61,16 +65,39 @@ Route::middleware(['auth', 'verified', 'cabinet'])->group(function () {
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');
 
-    // Gestion du Cabinet & Plans SaaS
+    // Ordonnances Médicales & Médicaments
+    Route::get('/medications', [PrescriptionController::class, 'medications'])->name('medications.index');
+    Route::post('/patients/{patient}/prescriptions', [PrescriptionController::class, 'store'])->name('prescriptions.store');
+
+    // Impressions PDF (Ordonnance A5, Devis A4, Feuille de soins A4, Reçu A5)
+    Route::get('/prescriptions/{prescription}/pdf', [PdfController::class, 'prescriptionPdf'])->name('pdf.prescription');
+    Route::get('/patients/{patient}/quote-pdf', [PdfController::class, 'quotePdf'])->name('pdf.quote');
+    Route::get('/patients/{patient}/insurance-pdf', [PdfController::class, 'insurancePdf'])->name('pdf.insurance');
+    Route::get('/payments/{payment}/receipt-pdf', [PdfController::class, 'receiptPdf'])->name('pdf.receipt');
+
+    // Gestion du Cabinet & Plans SaaS (Maroc)
     Route::get('/cabinet/settings', [CabinetController::class, 'show'])->name('cabinet.settings');
     Route::put('/cabinet/settings', [CabinetController::class, 'update'])->name('cabinet.update');
+    Route::post('/subscription/change', [CabinetController::class, 'changeSubscription'])->name('subscription.change');
     Route::post('/cabinet/upgrade-plan', [CabinetController::class, 'updatePlan'])->name('cabinet.plan.update');
     Route::post('/cabinet/demo-limit', [CabinetController::class, 'reachFreemiumLimit'])->name('cabinet.demo.limit');
+
+    // Gestion de l'Équipe & Permissions (Réservé au Chirurgien-Dentiste titulaire)
+    Route::get('/settings/team', [TeamMemberController::class, 'index'])->name('team.index');
+    Route::post('/settings/team', [TeamMemberController::class, 'store'])->name('team.store');
+    Route::patch('/settings/team/{user}/permissions', [TeamMemberController::class, 'updatePermissions'])->name('team.permissions');
+    Route::delete('/settings/team/{user}', [TeamMemberController::class, 'destroy'])->name('team.destroy');
 
     // Profil utilisateur
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Chatbot IA DentiCare Assistant (Darija / Français / Arabe)
+    Route::get('/ai-assistant/status', [AiAssistantController::class, 'status'])->name('ai.status');
+    Route::get('/ai-assistant/history', [AiAssistantController::class, 'history'])->name('ai.history');
+    Route::post('/ai-assistant/chat', [AiAssistantController::class, 'chat'])->name('ai.chat');
+    Route::post('/ai-assistant/reset', [AiAssistantController::class, 'reset'])->name('ai.reset');
 });
 
 require __DIR__.'/auth.php';

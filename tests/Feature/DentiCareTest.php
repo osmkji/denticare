@@ -9,6 +9,7 @@ use App\Models\DentalAct;
 use App\Models\Patient;
 use App\Models\PatientDocument;
 use App\Models\Payment;
+use App\Models\Prescription;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
@@ -732,6 +733,265 @@ class DentiCareTest extends TestCase
         $response->assertSessionHas('upgrade_required');
         $response->assertSessionHasErrors(['freemium_limit']);
         $this->assertEquals(50, Patient::count());
+    }
+
+    /**
+     * Test 18 : Journal de Caisse du Jour avec ventilation par mode de paiement et respect RBAC.
+     */
+    public function test_journal_de_caisse_du_jour_breakdown_and_rbac_restrictions(): void
+    {
+        $patient = Patient::create([
+            'cabinet_id' => $this->cabinet->id,
+            'first_name' => 'Tariq',
+            'last_name' => 'Fassi',
+        ]);
+
+        // Création de 4 encaissements ventilés aujourd'hui
+        Payment::create([
+            'cabinet_id' => $this->cabinet->id,
+            'patient_id' => $patient->id,
+            'amount' => 300.00,
+            'payment_method' => 'cash',
+            'paid_at' => now(),
+        ]);
+        Payment::create([
+            'cabinet_id' => $this->cabinet->id,
+            'patient_id' => $patient->id,
+            'amount' => 500.00,
+            'payment_method' => 'card',
+            'paid_at' => now(),
+        ]);
+        Payment::create([
+            'cabinet_id' => $this->cabinet->id,
+            'patient_id' => $patient->id,
+            'amount' => 1200.00,
+            'payment_method' => 'check',
+            'paid_at' => now(),
+        ]);
+        Payment::create([
+            'cabinet_id' => $this->cabinet->id,
+            'patient_id' => $patient->id,
+            'amount' => 2000.00,
+            'payment_method' => 'transfer',
+            'paid_at' => now(),
+        ]);
+
+        // 1. Vue par l'Assistante : voit le journal et la ventilation, mais PAS le CA global mensuel
+        $this->actingAs($this->assistant);
+        $responseAssistant = $this->get(route('payments.index'));
+        $responseAssistant->assertOk();
+        $responseAssistant->assertInertia(fn ($page) => $page
+            ->component('Payments/Index')
+            ->where('dayTotal', 4000)
+            ->where('breakdown.cash.amount', 300)
+            ->where('breakdown.card.amount', 500)
+            ->where('breakdown.check.amount', 1200)
+            ->where('breakdown.transfer.amount', 2000)
+            ->where('canViewGlobal', false)
+            ->where('monthlyRevenue', null)
+        );
+
+        // 2. Vue par le Dentiste : voit le journal, la ventilation ET le CA global mensuel
+        $this->actingAs($this->dentist);
+        $responseDentist = $this->get(route('payments.index'));
+        $responseDentist->assertOk();
+        $responseDentist->assertInertia(fn ($page) => $page
+            ->component('Payments/Index')
+            ->where('dayTotal', 4000)
+            ->where('canViewGlobal', true)
+            ->where('monthlyRevenue', 4000)
+        );
+    }
+
+    /**
+     * Test 19 : Compteurs financiers (Total réalisé, Total payé, Reliquat) et encaissement rapide.
+     */
+    public function test_patient_financial_counters_and_quick_payment_recording(): void
+    {
+        $this->actingAs($this->dentist);
+
+        $patient = Patient::create([
+            'cabinet_id' => $this->cabinet->id,
+            'first_name' => 'Laila',
+            'last_name' => 'Amrani',
+        ]);
+
+        // Acte 1 : Réalisé (1500 DH)
+        DentalAct::create([
+            'cabinet_id' => $this->cabinet->id,
+            'patient_id' => $patient->id,
+            'dentist_id' => $this->dentist->id,
+            'tooth_number' => '24',
+            'act_type' => 'crown',
+            'description' => 'Couronne Céramique',
+            'price' => 1500.00,
+            'status' => 'completed',
+            'performed_at' => now()->toDateString(),
+        ]);
+
+        // Acte 2 : Planifié (Non compté dans le réalisé)
+        DentalAct::create([
+            'cabinet_id' => $this->cabinet->id,
+            'patient_id' => $patient->id,
+            'dentist_id' => $this->dentist->id,
+            'tooth_number' => '25',
+            'act_type' => 'composite',
+            'description' => 'Composite',
+            'price' => 450.00,
+            'status' => 'planned',
+        ]);
+
+        $patient->refresh();
+        $this->assertEquals(1500.00, $patient->total_soins_realises);
+        $this->assertEquals(0.00, $patient->total_paid);
+        $this->assertEquals(1500.00, $patient->unpaid_balance);
+
+        // Enregistrement d'un acompte de 1000 DH
+        $response = $this->post(route('payments.store'), [
+            'patient_id' => $patient->id,
+            'amount' => 1000.00,
+            'payment_method' => 'card',
+            'paid_at' => now()->toDateString(),
+            'notes' => 'Acompte par carte bancaire TPE',
+        ]);
+
+        $response->assertSessionHas('success');
+
+        $patient->refresh();
+        $this->assertEquals(1500.00, $patient->total_soins_realises);
+        $this->assertEquals(1000.00, $patient->total_paid);
+        $this->assertEquals(500.00, $patient->unpaid_balance); // Reliquat = 1500 - 1000 = 500 DH
+    }
+
+    /**
+     * Test 20 : Impressions PDF avec Dompdf (Ordonnance A5, Devis A4, Feuille de soins A4, Reçu A5).
+     */
+    public function test_pdf_generation_prescription_quote_insurance_and_receipt(): void
+    {
+        $this->actingAs($this->dentist);
+
+        $patient = Patient::create([
+            'cabinet_id' => $this->cabinet->id,
+            'first_name' => 'Rachid',
+            'last_name' => 'El Alami',
+            'cin' => 'A102030',
+            'insurance_type' => 'cnss',
+            'insurance_number' => '998877665',
+        ]);
+
+        // Acte planifié pour le devis A4
+        DentalAct::create([
+            'cabinet_id' => $this->cabinet->id,
+            'patient_id' => $patient->id,
+            'dentist_id' => $this->dentist->id,
+            'tooth_number' => '16',
+            'act_type' => 'endo',
+            'description' => 'Dévitalisation molaire',
+            'price' => 900.00,
+            'status' => 'planned',
+        ]);
+
+        // Acte réalisé pour la feuille de soins A4
+        DentalAct::create([
+            'cabinet_id' => $this->cabinet->id,
+            'patient_id' => $patient->id,
+            'dentist_id' => $this->dentist->id,
+            'tooth_number' => '36',
+            'act_type' => 'composite',
+            'description' => 'Restauration composite',
+            'price' => 450.00,
+            'status' => 'completed',
+            'performed_at' => now()->toDateString(),
+        ]);
+
+        // Paiement pour le reçu A5
+        $payment = Payment::create([
+            'cabinet_id' => $this->cabinet->id,
+            'patient_id' => $patient->id,
+            'recorded_by_id' => $this->dentist->id,
+            'amount' => 450.00,
+            'payment_method' => 'cash',
+            'paid_at' => now(),
+        ]);
+
+        // Ordonnance pour le PDF A5
+        $prescription = Prescription::create([
+            'cabinet_id' => $this->cabinet->id,
+            'patient_id' => $patient->id,
+            'dentist_id' => $this->dentist->id,
+            'prescribed_at' => now()->toDateString(),
+            'items' => [
+                ['name' => 'Amoxicilline 1g', 'posology' => '1 cp matin et soir pendant 6 jours'],
+                ['name' => 'Doliprane 1000mg', 'posology' => '1 cp si douleur'],
+            ],
+            'notes' => 'Prendre pendant les repas.',
+        ]);
+
+        // 1. Test Ordonnance A5 PDF
+        $resPrescription = $this->get(route('pdf.prescription', $prescription->id));
+        $resPrescription->assertOk();
+        $this->assertEquals('application/pdf', $resPrescription->headers->get('Content-Type'));
+        $this->assertStringStartsWith('%PDF', $resPrescription->getContent());
+
+        // 2. Test Devis A4 PDF
+        $resQuote = $this->get(route('pdf.quote', $patient->id));
+        $resQuote->assertOk();
+        $this->assertEquals('application/pdf', $resQuote->headers->get('Content-Type'));
+        $this->assertStringStartsWith('%PDF', $resQuote->getContent());
+
+        // 3. Test Feuille de soins A4 PDF : Bloqué sur Plan Gratuit (403), Autorisé sur Plan Pro (200)
+        $resInsuranceFree = $this->get(route('pdf.insurance', $patient->id));
+        $resInsuranceFree->assertStatus(403);
+
+        $this->cabinet->update(['plan' => 'pro']);
+        $this->dentist->refresh();
+        $this->dentist->unsetRelation('cabinet');
+        $resInsurance = $this->get(route('pdf.insurance', $patient->id));
+        $resInsurance->assertOk();
+        $this->assertEquals('application/pdf', $resInsurance->headers->get('Content-Type'));
+        $this->assertStringStartsWith('%PDF', $resInsurance->getContent());
+
+        // 4. Test Reçu de paiement A5 PDF
+        $resReceipt = $this->get(route('pdf.receipt', $payment->id));
+        $resReceipt->assertOk();
+        $this->assertEquals('application/pdf', $resReceipt->headers->get('Content-Type'));
+        $this->assertStringStartsWith('%PDF', $resReceipt->getContent());
+    }
+
+    /**
+     * Test 21 : Création d'une ordonnance avec médicaments dentaires courants.
+     */
+    public function test_prescription_creation_with_moroccan_medications(): void
+    {
+        $this->actingAs($this->dentist);
+
+        $patient = Patient::create([
+            'cabinet_id' => $this->cabinet->id,
+            'first_name' => 'Kenza',
+            'last_name' => 'Berrada',
+        ]);
+
+        $response = $this->post(route('prescriptions.store', $patient->id), [
+            'prescribed_at' => now()->toDateString(),
+            'items' => [
+                ['name' => 'Birodogyl (Spiramycine / Métronidazole)', 'posology' => '1 comprimé 3 fois par jour au cours des repas pendant 7 jours'],
+                ['name' => 'Eludril bain de bouche', 'posology' => '1 bain de bouche 3 fois par jour après brossage'],
+            ],
+            'notes' => 'Protocole post-détartrage et assainissement parodontal.',
+        ]);
+
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('prescriptions', [
+            'cabinet_id' => $this->cabinet->id,
+            'patient_id' => $patient->id,
+            'dentist_id' => $this->dentist->id,
+            'notes' => 'Protocole post-détartrage et assainissement parodontal.',
+        ]);
+
+        $prescription = Prescription::where('patient_id', $patient->id)->first();
+        $this->assertCount(2, $prescription->items);
+        $this->assertEquals('Birodogyl (Spiramycine / Métronidazole)', $prescription->items[0]['name']);
     }
 }
 

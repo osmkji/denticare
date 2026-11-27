@@ -3,7 +3,7 @@ import Modal from '@/Components/Modal';
 
 export default function UpgradeModal({ show, onClose, data = null }) {
     const handleUpgrade = (targetPlan = 'pro') => {
-        router.post(route('cabinet.plan.update'), {
+        router.post(route('subscription.change'), {
             plan: targetPlan,
         }, {
             onSuccess: () => {
@@ -14,31 +14,29 @@ export default function UpgradeModal({ show, onClose, data = null }) {
 
     return (
         <Modal show={show} onClose={onClose} maxWidth="2xl">
-            <div className="p-6 sm:p-8 bg-white rounded-2xl relative overflow-hidden">
+            <div className="p-6 sm:p-8 bg-white dark:bg-slate-900 rounded-2xl relative overflow-hidden text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800">
                 {/* Decorative background glow */}
-                <div className="absolute top-0 right-0 -mt-12 -mr-12 w-48 h-48 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute bottom-0 left-0 -mb-12 -ml-12 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute top-0 right-0 -mt-12 -mr-12 w-48 h-48 bg-[#0f4c5c]/10 dark:bg-[#2a9d8f]/10 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute bottom-0 left-0 -mb-12 -ml-12 w-48 h-48 bg-[#2a9d8f]/10 rounded-full blur-3xl pointer-events-none" />
 
                 {/* Header */}
                 <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-lg shadow-orange-500/30">
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                            </svg>
+                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#0f4c5c] to-[#2a9d8f] text-white flex items-center justify-center shadow-lg shadow-[#0f4c5c]/30">
+                            <span className="text-xl">⭐</span>
                         </div>
                         <div>
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                                Limite Forfait Gratuit Atteinte
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
+                                Limite Forfait Gratuit
                             </span>
-                            <h2 className="text-2xl font-extrabold text-slate-900 mt-1">
+                            <h2 className="text-2xl font-black text-slate-900 dark:text-white mt-1">
                                 Passer à DentiCare Pro
                             </h2>
                         </div>
                     </div>
                     <button
                         onClick={onClose}
-                        className="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 transition"
+                        className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                     >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -47,75 +45,96 @@ export default function UpgradeModal({ show, onClose, data = null }) {
                 </div>
 
                 {/* Explanation */}
-                <div className="mt-4 p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 text-amber-900 text-sm">
-                    <p className="font-semibold">
-                        {data?.message || 'Vous avez atteint la limite de 50 patients du forfait Gratuit.'}
+                <div className="mt-4 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-sm">
+                    <p className="font-bold">
+                        {data?.message || 'Vous avez atteint la limite de 50 patients du forfait DentiCare Gratuit.'}
                     </p>
-                    <p className="text-amber-800/90 mt-1">
-                        Pour créer de nouveaux patients et accompagner la croissance de votre cabinet dentaire, débloquez immédiatement la formule <strong>DentiCare Pro</strong>.
+                    <p className="text-amber-800 dark:text-amber-300 mt-1 text-xs">
+                        Pour créer de nouveaux dossiers patients, gérer les feuilles de soins CNSS / CNOPS et ajouter votre assistante, débloquez immédiatement la formule <strong>DentiCare Pro (199 DH / mois)</strong>.
                     </p>
                 </div>
 
                 {/* Features comparison */}
                 <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Free Plan card */}
-                    <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 opacity-75">
-                        <div className="flex items-center justify-between">
-                            <span className="font-bold text-slate-700 text-sm">Forfait Gratuit</span>
-                            <span className="text-xs px-2 py-0.5 rounded bg-slate-200 text-slate-600 font-medium">Actuel</span>
+                    <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex flex-col justify-between">
+                        <div>
+                            <div className="flex items-center justify-between">
+                                <span className="font-extrabold text-slate-800 dark:text-slate-200 text-sm">DentiCare Gratuit</span>
+                                <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold">Actuel</span>
+                            </div>
+                            <p className="text-2xl font-black text-slate-900 dark:text-white mt-2">
+                                0 DH <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/ mois</span>
+                            </p>
+                            <ul className="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-400">
+                                <li className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold">
+                                    <span>✕</span> 50 dossiers patients (seuil atteint)
+                                </li>
+                                <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+                                    <span className="text-emerald-600">✓</span> 1 praticien uniquement
+                                </li>
+                                <li className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+                                    <span className="text-emerald-600">✓</span> Agenda & Salle d'attente
+                                </li>
+                                <li className="flex items-center gap-2 text-slate-400 dark:text-slate-500">
+                                    <span>✕</span> Feuilles de soins CNSS / CNOPS
+                                </li>
+                                <li className="flex items-center gap-2 text-slate-400 dark:text-slate-500">
+                                    <span>✕</span> Comptes assistantes & permissions
+                                </li>
+                            </ul>
                         </div>
-                        <p className="text-2xl font-extrabold text-slate-800 mt-2">0 € <span className="text-xs font-normal text-slate-500">/ mois</span></p>
-                        <ul className="mt-4 space-y-2 text-xs text-slate-600">
-                            <li className="flex items-center gap-2 text-rose-600 font-semibold">
-                                <span>✕</span> 50 patients maximum (Seuil atteint)
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span>✓</span> Agenda & Salle d'attente
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span>✓</span> Encaissement du jour
-                            </li>
-                            <li className="flex items-center gap-2 text-slate-400">
-                                <span>✕</span> Rapports financiers avancés
-                            </li>
-                        </ul>
                     </div>
 
                     {/* Pro Plan card (Hero) */}
-                    <div className="p-4 rounded-xl border-2 border-teal-500 bg-gradient-to-br from-teal-50/50 to-cyan-50/30 relative shadow-sm">
-                        <div className="absolute -top-3 right-4 bg-teal-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow">
-                            Recommandé
+                    <div className="p-5 rounded-2xl border-2 border-[#0f4c5c] dark:border-[#2a9d8f] bg-white dark:bg-slate-900 relative shadow-lg ring-4 ring-[#0f4c5c]/10 dark:ring-[#2a9d8f]/20 flex flex-col justify-between">
+                        <div className="absolute -top-3 right-4 bg-[#0f4c5c] dark:bg-[#2a9d8f] text-white text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full shadow">
+                            Populaire
                         </div>
-                        <div className="flex items-center justify-between">
-                            <span className="font-bold text-teal-900 text-sm">DentiCare Pro</span>
-                            <span className="text-xs font-semibold text-teal-600">Essai 14j sans engagement</span>
+                        <div>
+                            <div className="flex items-center justify-between">
+                                <span className="font-extrabold text-[#0f4c5c] dark:text-[#2a9d8f] text-sm">DentiCare Pro</span>
+                                <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Actif en 1 clic</span>
+                            </div>
+                            <p className="text-2xl font-black text-slate-900 dark:text-white mt-2">
+                                199 DH <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/ mois</span>
+                            </p>
+                            <ul className="mt-4 space-y-2 text-xs text-slate-700 dark:text-slate-200">
+                                <li className="flex items-center gap-2 font-bold text-[#0f4c5c] dark:text-[#2a9d8f]">
+                                    <span>✓</span> Dossiers patients ILLIMITÉS
+                                </li>
+                                <li className="flex items-center gap-2 font-medium">
+                                    <span className="text-emerald-600 dark:text-emerald-400">✓</span> Jusqu'à 2 comptes (1 Dentiste + 1 Assistante)
+                                </li>
+                                <li className="flex items-center gap-2 font-medium">
+                                    <span className="text-emerald-600 dark:text-emerald-400">✓</span> Feuilles de soins CNSS / CNOPS & Devis
+                                </li>
+                                <li className="flex items-center gap-2 font-medium">
+                                    <span className="text-emerald-600 dark:text-emerald-400">✓</span> Rappels RDV WhatsApp en 1-clic
+                                </li>
+                                <li className="flex items-center gap-2 font-medium">
+                                    <span className="text-emerald-600 dark:text-emerald-400">✓</span> Chiffre d'affaires & Sauvegarde Loi 09-08
+                                </li>
+                            </ul>
                         </div>
-                        <p className="text-2xl font-extrabold text-teal-900 mt-2">49 € <span className="text-xs font-normal text-slate-500">/ mois</span></p>
-                        <ul className="mt-4 space-y-2 text-xs text-slate-700">
-                            <li className="flex items-center gap-2 font-bold text-teal-700">
-                                <span className="text-teal-600">✓</span> Dossiers patients ILLIMITÉS
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="text-teal-600">✓</span> Statistiques & Chiffre d'Affaires complet
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="text-teal-600">✓</span> Rappels automatiques des RDV par SMS
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <span className="text-teal-600">✓</span> Historique clinique & Sauvegarde HDS
-                            </li>
-                        </ul>
                     </div>
                 </div>
 
                 {/* Guarantee / Info */}
-                <div className="mt-6 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 pt-4">
+                <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-4">
                     <span className="flex items-center gap-1.5">
-                        <svg className="w-4 h-4 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
+                        <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                         </svg>
-                        Activation instantanée • Sans engagement • Annulation en 1 clic
+                        <span>Facturation mensuelle en Dirhams (DH) • Sans engagement • Annulation en 1 clic</span>
                     </span>
+                    <button
+                        type="button"
+                        onClick={() => handleUpgrade('clinic')}
+                        className="text-[#0f4c5c] dark:text-[#2a9d8f] hover:underline font-bold text-xs"
+                    >
+                        Besoin de la formule Clinic (499 DH) ? →
+                    </button>
                 </div>
 
                 {/* Actions */}
@@ -123,16 +142,16 @@ export default function UpgradeModal({ show, onClose, data = null }) {
                     <button
                         type="button"
                         onClick={onClose}
-                        className="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition"
+                        className="px-4 py-2.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
                     >
                         Plus tard
                     </button>
                     <button
                         type="button"
                         onClick={() => handleUpgrade('pro')}
-                        className="px-6 py-2.5 text-sm font-bold text-white bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 rounded-xl shadow-lg shadow-teal-600/25 hover:shadow-teal-600/35 transition flex items-center gap-2"
+                        className="px-6 py-2.5 text-xs font-bold text-white bg-[#0f4c5c] hover:bg-[#0f4c5c]/90 dark:bg-[#2a9d8f] dark:hover:bg-[#2a9d8f]/90 rounded-xl shadow-lg shadow-[#0f4c5c]/25 hover:shadow-[#0f4c5c]/35 transition flex items-center gap-2"
                     >
-                        <span>Passer à DentiCare Pro (49 € / mois)</span>
+                        <span>Passer à DentiCare Pro (199 DH / mois)</span>
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                         </svg>
@@ -142,4 +161,3 @@ export default function UpgradeModal({ show, onClose, data = null }) {
         </Modal>
     );
 }
-

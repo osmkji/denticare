@@ -14,7 +14,7 @@ class PatientPolicy
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->canManagePatients();
     }
 
     /**
@@ -22,15 +22,19 @@ class PatientPolicy
      */
     public function view(User $user, Patient $patient): bool
     {
-        return $user->cabinet_id === $patient->cabinet_id;
+        return $user->cabinet_id === $patient->cabinet_id && $user->canManagePatients();
     }
 
     /**
      * Détermine si l'utilisateur peut créer un patient.
-     * Accessible par le dentiste et l'assistante, sous réserve de la limite freemium.
+     * Accessible par le dentiste et l'assistante (si permission manage_patients), sous réserve de la limite freemium.
      */
     public function create(User $user): Response
     {
+        if (! $user->canManagePatients()) {
+            return Response::deny("Permission insuffisante pour créer un dossier patient.");
+        }
+
         $cabinet = $user->cabinet;
 
         if ($cabinet && $cabinet->isFree() && $cabinet->patients()->count() >= 50) {
@@ -42,11 +46,11 @@ class PatientPolicy
 
     /**
      * Détermine si l'utilisateur peut modifier un dossier patient.
-     * Le dentiste et l'assistante peuvent mettre à jour les coordonnées et informations administratives.
+     * Le dentiste et l'assistante (avec permission) peuvent mettre à jour les coordonnées administratives.
      */
     public function update(User $user, Patient $patient): bool
     {
-        return $user->cabinet_id === $patient->cabinet_id;
+        return $user->cabinet_id === $patient->cabinet_id && $user->canManagePatients();
     }
 
     /**

@@ -97,15 +97,15 @@ export default function AppointmentModal({
 
     return (
         <Modal show={show} onClose={onClose} maxWidth="xl">
-            <form onSubmit={handleSubmit} className="p-6 sm:p-8 bg-white rounded-3xl">
+            <form onSubmit={handleSubmit} className="p-6 sm:p-8 bg-white dark:bg-slate-900 rounded-3xl">
                 {/* Header */}
-                <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
                     <div className="flex items-center gap-3">
-                        <div className="w-11 h-11 rounded-2xl bg-[#0f4c5c]/10 text-[#0f4c5c] flex items-center justify-center font-black text-xl shadow-xs">
+                        <div className="w-11 h-11 rounded-2xl bg-[#0f4c5c]/10 dark:bg-[#2a9d8f]/20 text-[#0f4c5c] dark:text-[#2a9d8f] flex items-center justify-center font-black text-xl shadow-xs">
                             📅
                         </div>
                         <div>
-                            <h2 className="text-lg font-black text-[#0f4c5c]">
+                            <h2 className="text-lg font-black text-[#0f4c5c] dark:text-white">
                                 Nouveau Rendez-vous
                             </h2>
                             <p className="text-xs text-slate-400">
@@ -117,7 +117,7 @@ export default function AppointmentModal({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 hover:bg-slate-200 transition"
+                        className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
                     >
                         ✕
                     </button>
@@ -125,14 +125,14 @@ export default function AppointmentModal({
 
                 <div className="mt-5 space-y-4">
                     {/* Switch Mode : Patient existant autocomplété OU Création rapide à la volée */}
-                    <div className="flex items-center justify-between bg-slate-100 p-1 rounded-2xl border border-slate-200/80">
+                    <div className="flex items-center justify-between bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl border border-slate-200/80 dark:border-slate-700">
                         <button
                             type="button"
                             onClick={() => toggleMode(false)}
                             className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition text-center ${
                                 !isCreatingNewPatient
-                                    ? 'bg-white text-[#0f4c5c] shadow-xs'
-                                    : 'text-slate-500 hover:text-slate-800'
+                                    ? 'bg-white dark:bg-slate-900 text-[#0f4c5c] dark:text-teal-300 shadow-xs'
+                                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                             }`}
                         >
                             🔍 Patient existant (Recherche)
@@ -142,8 +142,8 @@ export default function AppointmentModal({
                             onClick={() => toggleMode(true)}
                             className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition text-center ${
                                 isCreatingNewPatient
-                                    ? 'bg-white text-[#2a9d8f] shadow-xs'
-                                    : 'text-slate-500 hover:text-slate-800'
+                                    ? 'bg-white dark:bg-slate-900 text-[#2a9d8f] dark:text-emerald-400 shadow-xs'
+                                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                             }`}
                         >
                             + Nouveau Patient (À la volée)
@@ -153,7 +153,7 @@ export default function AppointmentModal({
                     {/* Mode 1 : Recherche Autocomplétée */}
                     {!isCreatingNewPatient ? (
                         <div className="relative">
-                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                                 Rechercher un patient *
                             </label>
                             <div className="relative">
@@ -168,7 +168,7 @@ export default function AppointmentModal({
                                         if (selectedPatient) setSelectedPatient(null);
                                     }}
                                     placeholder="Tapez un nom, prénom, tél (06...) ou CIN..."
-                                    className="w-full text-xs rounded-xl border-slate-200 focus:border-[#2a9d8f] focus:ring-[#2a9d8f] pl-9"
+                                    className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f] pl-9"
                                 />
                                 <span className="absolute left-3 top-2.5 text-slate-400 text-xs">
                                     🔍
@@ -177,7 +177,7 @@ export default function AppointmentModal({
 
                             {/* Dropdown autocomplété */}
                             {isDropdownOpen && (
-                                <div className="absolute z-50 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-52 overflow-y-auto divide-y divide-slate-100 animate-fade-in">
+                                <div className="absolute z-50 left-0 right-0 mt-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-h-52 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 animate-fade-in">
                                     {filteredPatients.length === 0 ? (
                                         <div className="p-3 text-center text-xs text-slate-400">
                                             Aucun patient trouvé.
@@ -198,13 +198,13 @@ export default function AppointmentModal({
                                                 key={p.id}
                                                 type="button"
                                                 onClick={() => handleSelectPatient(p)}
-                                                className="w-full text-left p-3 hover:bg-slate-50 transition flex items-center justify-between"
+                                                className="w-full text-left p-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition flex items-center justify-between"
                                             >
                                                 <div>
-                                                    <span className="font-extrabold text-xs text-slate-900 block">
+                                                    <span className="font-extrabold text-xs text-slate-900 dark:text-white block">
                                                         {p.first_name} {p.last_name}
                                                     </span>
-                                                    <span className="text-[11px] text-slate-500">
+                                                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
                                                         {p.phone || 'Pas de tél'} {p.cin ? `• CIN: ${p.cin}` : ''}
                                                     </span>
                                                 </div>
@@ -218,11 +218,11 @@ export default function AppointmentModal({
                             )}
 
                             {selectedPatient && (
-                                <div className="mt-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs flex items-center justify-between">
-                                    <span className="font-bold text-emerald-800">
+                                <div className="mt-2 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs flex items-center justify-between">
+                                    <span className="font-bold text-emerald-800 dark:text-emerald-300">
                                         Patient sélectionné : {selectedPatient.first_name} {selectedPatient.last_name} ({selectedPatient.phone || 'Sans tél'})
                                     </span>
-                                    <span className="text-emerald-600 font-bold">✓</span>
+                                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
                                 </div>
                             )}
                             {errors.patient_id && (
@@ -231,20 +231,20 @@ export default function AppointmentModal({
                         </div>
                     ) : (
                         /* Mode 2 : Création Rapide à la volée */
-                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+                        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/90 dark:border-slate-800 space-y-3">
                             <span className="text-[11px] font-black uppercase text-[#2a9d8f] tracking-wider block">
                                 Fiche Patient Express :
                             </span>
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700 mb-1">Prénom *</label>
+                                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Prénom *</label>
                                     <input
                                         type="text"
                                         required={isCreatingNewPatient}
                                         value={data.new_patient_first_name}
                                         onChange={(e) => setData('new_patient_first_name', e.target.value)}
-                                        className="w-full text-xs rounded-xl border-slate-200 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
+                                        className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
                                         placeholder="Ex: Youssef"
                                     />
                                     {errors.new_patient_first_name && (
@@ -253,13 +253,13 @@ export default function AppointmentModal({
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700 mb-1">Nom *</label>
+                                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nom *</label>
                                     <input
                                         type="text"
                                         required={isCreatingNewPatient}
                                         value={data.new_patient_last_name}
                                         onChange={(e) => setData('new_patient_last_name', e.target.value)}
-                                        className="w-full text-xs rounded-xl border-slate-200 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
+                                        className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
                                         placeholder="Ex: Alaoui"
                                     />
                                     {errors.new_patient_last_name && (
@@ -270,23 +270,23 @@ export default function AppointmentModal({
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700 mb-1">Téléphone (06...)</label>
+                                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Téléphone (06...)</label>
                                     <input
                                         type="tel"
                                         value={data.new_patient_phone}
                                         onChange={(e) => setData('new_patient_phone', e.target.value)}
-                                        className="w-full text-xs rounded-xl border-slate-200 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
+                                        className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
                                         placeholder="06 12 34 56 78"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700 mb-1">CIN (Optionnel)</label>
+                                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">CIN (Optionnel)</label>
                                     <input
                                         type="text"
                                         value={data.new_patient_cin}
                                         onChange={(e) => setData('new_patient_cin', e.target.value)}
-                                        className="w-full text-xs rounded-xl border-slate-200 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
+                                        className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
                                         placeholder="Ex: BK123456"
                                     />
                                 </div>
@@ -296,7 +296,7 @@ export default function AppointmentModal({
 
                     {/* Choix du Motif de consultation */}
                     <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                             Motif de consultation *
                         </label>
                         <div className="flex flex-wrap gap-2 mb-2">
@@ -307,8 +307,8 @@ export default function AppointmentModal({
                                     onClick={() => setData('motif', m.label)}
                                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
                                         data.motif === m.label
-                                            ? 'bg-[#0f4c5c] text-white shadow-xs'
-                                            : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                                            ? 'bg-[#0f4c5c] dark:bg-[#146c82] text-white shadow-xs'
+                                            : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
                                     }`}
                                 >
                                     <span>{m.icon}</span>
@@ -321,14 +321,14 @@ export default function AppointmentModal({
                             required
                             value={data.motif}
                             onChange={(e) => setData('motif', e.target.value)}
-                            className="w-full text-xs rounded-xl border-slate-200 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
+                            className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
                             placeholder="Ou précisez un autre motif..."
                         />
                     </div>
 
                     {/* Durée estimée */}
                     <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                             Durée de la séance *
                         </label>
                         <div className="grid grid-cols-4 gap-2">
@@ -340,7 +340,7 @@ export default function AppointmentModal({
                                     className={`py-2 px-3 rounded-xl text-xs font-bold border transition text-center ${
                                         Number(data.duration_minutes) === dur
                                             ? 'bg-[#2a9d8f] text-white border-[#2a9d8f] shadow-xs'
-                                            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                                            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                                     }`}
                                 >
                                     {dur} min
@@ -352,7 +352,7 @@ export default function AppointmentModal({
                     {/* Date, Heure & Praticien */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                                 Date & Heure du RDV *
                             </label>
                             <input
@@ -360,7 +360,7 @@ export default function AppointmentModal({
                                 required
                                 value={data.scheduled_at}
                                 onChange={(e) => setData('scheduled_at', e.target.value)}
-                                className="w-full text-xs rounded-xl border-slate-200 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
+                                className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
                             />
                             {errors.scheduled_at && (
                                 <p className="text-red-500 text-[11px] mt-1">{errors.scheduled_at}</p>
@@ -368,13 +368,13 @@ export default function AppointmentModal({
                         </div>
 
                         <div>
-                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                                 Chirurgien-Dentiste *
                             </label>
                             <select
                                 value={data.dentist_id}
                                 onChange={(e) => setData('dentist_id', e.target.value)}
-                                className="w-full text-xs rounded-xl border-slate-200 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
+                                className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
                             >
                                 {dentists.map((d) => (
                                     <option key={d.id} value={d.id}>
@@ -387,32 +387,32 @@ export default function AppointmentModal({
 
                     {/* Notes additionnelles */}
                     <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                        <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                             Notes & Recommandations
                         </label>
                         <textarea
                             rows="2"
                             value={data.notes}
                             onChange={(e) => setData('notes', e.target.value)}
-                            className="w-full text-xs rounded-xl border-slate-200 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
+                            className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
                             placeholder="Remarques au fauteuil, matériel à stériliser, devis..."
                         />
                     </div>
                 </div>
 
                 {/* Boutons d'action */}
-                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs transition"
+                        className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold text-xs transition"
                     >
                         Annuler
                     </button>
                     <button
                         type="submit"
                         disabled={processing}
-                        className="px-5 py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#0f4c5c]/90 text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2"
+                        className="px-5 py-2.5 rounded-xl bg-[#0f4c5c] dark:bg-[#146c82] hover:bg-[#0f4c5c]/90 dark:hover:bg-[#146c82]/90 text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2"
                     >
                         {processing ? 'Enregistrement...' : 'Confirmer le Rendez-vous'}
                     </button>

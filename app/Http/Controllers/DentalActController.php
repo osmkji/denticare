@@ -16,6 +16,8 @@ class DentalActController extends Controller
      */
     public function store(Request $request, Patient $patient): RedirectResponse|JsonResponse
     {
+        Gate::authorize('create', DentalAct::class);
+
         $validated = $request->validate([
             'tooth_number' => 'nullable|string|max:5',
             'act_type' => 'required|in:healthy,caries,composite,endo,extraction,crown,implant,absent,scaling',

@@ -31,4 +31,9 @@ return [
         ],
     ],
 
+    'ai' => [
+        'key' => env('AI_API_KEY'),
+        'model' => env('AI_MODEL', 'gemini-3.8-flash'),
+    ],
+
 ];

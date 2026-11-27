@@ -71,6 +71,8 @@ class AppointmentController extends Controller
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
+        abort_if(! $request->user()->canManageAppointments(), 403, 'Permission insuffisante pour planifier un rendez-vous.');
+
         // Support de la création rapide à la volée d'un patient
         if ($request->boolean('create_new_patient') || empty($request->input('patient_id'))) {
             $user = $request->user();

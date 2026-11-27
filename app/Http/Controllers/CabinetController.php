@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Cabinet;
 use App\Models\Patient;
+use App\Services\PlanLimits;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -17,11 +18,15 @@ class CabinetController extends Controller
     public function show(Request $request): Response
     {
         $cabinet = $request->user()->cabinet;
-        $patientCount = Patient::count();
+        $patientCount = Patient::where('cabinet_id', $cabinet->id)->count();
+        $activeUsersCount = $cabinet->activeUsersCount();
 
         return Inertia::render('Cabinet/Settings', [
             'cabinet' => $cabinet,
             'patientCount' => $patientCount,
+            'activeUsersCount' => $activeUsersCount,
+            'plans' => PlanLimits::PLANS,
+            'subscriptionEndsAtFormatted' => $cabinet->subscription_ends_at?->format('d/m/Y'),
         ]);
     }
 
@@ -45,28 +50,82 @@ class CabinetController extends Controller
     }
 
     /**
-     * Mise à niveau vers un forfait DentiCare (Passer à DentiCare Pro ou Clinic).
+     * Modification de l'abonnement du cabinet (Changement de Plan / Upgrade / Downgrade).
+     * Accessible uniquement par le chirurgien-dentiste titulaire.
      */
-    public function updatePlan(Request $request): RedirectResponse
+    public function changeSubscription(Request $request): RedirectResponse
     {
-        $cabinet = $request->user()->cabinet;
+        $user = $request->user();
+
+        // 1. Contrôle RBAC : Seul le praticien propriétaire peut modifier l'abonnement
+        if (! $user->isDentist()) {
+            abort(403, 'Interdiction : Seul le chirurgien-dentiste titulaire est habilité à modifier l\'abonnement du cabinet.');
+        }
+
+        $cabinet = $user->cabinet;
 
         $validated = $request->validate([
             'plan' => 'required|in:free,pro,clinic',
         ]);
 
-        $cabinet->update([
-            'plan' => $validated['plan'],
-            'subscription_ends_at' => $validated['plan'] === 'free' ? null : now()->addYear(),
-        ]);
+        $targetPlan = $validated['plan'];
+        $currentPlan = $cabinet->plan;
 
-        $planNames = [
-            'free' => 'DentiCare Gratuit (limité à 50 patients)',
-            'pro' => 'DentiCare Pro (dossiers patients illimités)',
-            'clinic' => 'DentiCare Clinic (multi-praticiens & télétransmission)',
+        // Si le cabinet est déjà sur cette formule
+        if ($targetPlan === $currentPlan) {
+            $planName = PlanLimits::PLANS[$targetPlan]['name'] ?? $targetPlan;
+            return back()->with('info', "Votre cabinet est déjà sur la formule {$planName}.");
+        }
+
+        $patientCount = Patient::where('cabinet_id', $cabinet->id)->count();
+        $activeUsersCount = $cabinet->activeUsersCount();
+
+        // 2. Sécurité Downgrade vers "free" (Gratuit)
+        if ($targetPlan === 'free' && ($currentPlan === 'pro' || $currentPlan === 'clinic')) {
+            if ($patientCount > PlanLimits::FREE_PATIENTS_LIMIT) {
+                return back()->withErrors([
+                    'plan' => "Impossible de rétrograder vers le forfait DentiCare Gratuit : votre cabinet compte actuellement {$patientCount} dossiers patients (la limite du plan Gratuit est de 50 patients maximum).",
+                ])->with('error', "Impossible de rétrograder vers le forfait Gratuit : votre cabinet compte {$patientCount} dossiers patients (la limite est de 50).");
+            }
+
+            if ($activeUsersCount > 1) {
+                return back()->withErrors([
+                    'plan' => "Impossible de rétrograder vers le forfait DentiCare Gratuit : votre cabinet compte actuellement {$activeUsersCount} utilisateurs actifs (la limite du plan Gratuit est de 1 praticien uniquement). Veuillez désactiver les comptes assistantes avant de rétrograder.",
+                ])->with('error', "Impossible de rétrograder vers le forfait Gratuit : {$activeUsersCount} utilisateurs actifs présents (limite: 1).");
+            }
+        }
+
+        // 3. Sécurité Downgrade de "clinic" vers "pro"
+        if ($targetPlan === 'pro' && $currentPlan === 'clinic') {
+            if ($activeUsersCount > 2) {
+                return back()->withErrors([
+                    'plan' => "Impossible de rétrograder vers le forfait DentiCare Pro : votre cabinet compte actuellement {$activeUsersCount} utilisateurs actifs (la limite du plan Pro est de 2 utilisateurs maximum : 1 praticien + 1 assistante). Veuillez désactiver des comptes avant de rétrograder.",
+                ])->with('error', "Impossible de rétrograder vers le forfait Pro : {$activeUsersCount} utilisateurs actifs présents (limite: 2).");
+            }
+        }
+
+        // 4. Application du changement de formule
+        $cabinet->plan = $targetPlan;
+        // Si plan payant (pro ou clinic), abonnement mensuel renouvelable
+        $cabinet->subscription_ends_at = ($targetPlan === 'free') ? null : now()->addMonth();
+        $cabinet->save();
+
+        // Messages de confirmation adaptés au marché marocain
+        $messages = [
+            'free' => "Votre cabinet a été basculé sur la formule DentiCare Gratuit (0 DH / mois).",
+            'pro' => "Félicitations ! Votre cabinet est désormais abonné à DentiCare Pro (199 DH / mois). Vous bénéficiez désormais de dossiers patients illimités, du suivi des reliquats et des feuilles de soins CNSS / CNOPS.",
+            'clinic' => "Félicitations ! Votre cabinet est désormais abonné à DentiCare Clinic (499 DH / mois). Vous bénéficiez d'un nombre illimité de praticiens, de l'agenda multi-fauteuils, de la gestion prothésiste et du support prioritaire WhatsApp 7j/7.",
         ];
 
-        return back()->with('success', "Abonnement modifié : Vous êtes désormais sur l'offre {$planNames[$validated['plan']]}.");
+        return back()->with('success', $messages[$targetPlan]);
+    }
+
+    /**
+     * Alias de changeSubscription pour compatibilité ascendante.
+     */
+    public function updatePlan(Request $request): RedirectResponse
+    {
+        return $this->changeSubscription($request);
     }
 
     /**
@@ -76,8 +135,8 @@ class CabinetController extends Controller
     public function reachFreemiumLimit(Request $request): RedirectResponse
     {
         $cabinet = $request->user()->cabinet;
-        $currentCount = Patient::count();
-        $target = 50;
+        $currentCount = Patient::where('cabinet_id', $cabinet->id)->count();
+        $target = PlanLimits::FREE_PATIENTS_LIMIT;
 
         if ($currentCount < $target) {
             $needed = $target - $currentCount;
@@ -94,9 +153,8 @@ class CabinetController extends Controller
         }
 
         // S'assure que le cabinet est sur le plan free pour tester
-        $cabinet->update(['plan' => 'free']);
+        $cabinet->update(['plan' => 'free', 'subscription_ends_at' => null]);
 
-        return back()->with('success', "50 patients atteints ! Le cabinet est sur le forfait Gratuit. Tentez maintenant d'ajouter un patient pour tester la modale d'upgrade.");
+        return back()->with('success', "50 patients atteints ! Le cabinet est sur le forfait Gratuit (0 DH / mois). Tentez maintenant d'ajouter un patient pour tester la modale d'upgrade vers DentiCare Pro.");
     }
 }
-

@@ -6,9 +6,11 @@ use App\Models\Appointment;
 use App\Models\Cabinet;
 use App\Models\ClinicalAct;
 use App\Models\DentalAct;
+use App\Models\Medication;
 use App\Models\PatientDocument;
 use App\Models\Payment;
 use App\Models\Patient;
+use App\Models\Prescription;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
@@ -49,6 +51,8 @@ class DentiCareSeeder extends Seeder
             'email' => 'assistante@denticare.fr',
             'password' => Hash::make('password'),
             'role' => 'assistant',
+            'is_active' => true,
+            'permissions' => User::defaultAssistantPermissions(),
             'phone' => '06 98 76 54 32',
             'email_verified_at' => now(),
         ]);
@@ -538,6 +542,93 @@ class DentiCareSeeder extends Seeder
             'title' => 'Photographie intrabuccale pré-opératoire',
             'file_path' => 'demo/photo-sourire.svg',
             'type' => 'photo',
+        ]);
+
+        // 11. Médicaments dentaires courants au Maroc & Modèles types
+        $meds = [
+            [
+                'name' => 'Amoxicilline 1g',
+                'dosage' => '1000 mg',
+                'form' => 'Comprimé dispersible',
+                'default_posology' => '1 comprimé matin et soir (toutes les 12 heures)',
+                'duration' => '6 jours',
+                'instructions' => 'À prendre au début ou au milieu des repas.',
+                'category' => 'Antibiotique',
+            ],
+            [
+                'name' => 'Birodogyl (Spiramycine / Métronidazole)',
+                'dosage' => '1,5 M.U.I / 250 mg',
+                'form' => 'Comprimé pelliculé',
+                'default_posology' => '1 comprimé 2 à 3 fois par jour',
+                'duration' => '7 jours',
+                'instructions' => 'À avaler avec un grand verre d\'eau au cours des repas. Éviter l\'alcool.',
+                'category' => 'Antibiotique',
+            ],
+            [
+                'name' => 'Ibuprofène 400mg',
+                'dosage' => '400 mg',
+                'form' => 'Comprimé pelliculé',
+                'default_posology' => '1 comprimé toutes les 8 heures en cas de douleur',
+                'duration' => '3 à 5 jours',
+                'instructions' => 'À prendre impérativement au cours d\'un repas.',
+                'category' => 'Anti-inflammatoire',
+            ],
+            [
+                'name' => 'Doliprane 1000mg',
+                'dosage' => '1000 mg',
+                'form' => 'Comprimé / Gélule',
+                'default_posology' => '1 comprimé toutes les 6 heures si douleur',
+                'duration' => '3 à 4 jours',
+                'instructions' => 'Espacer les prises d\'au moins 6 heures. Maximum 3g par jour.',
+                'category' => 'Antalgique',
+            ],
+            [
+                'name' => 'Codoliprane (Paracétamol / Codéine)',
+                'dosage' => '500 mg / 30 mg',
+                'form' => 'Comprimé sécable',
+                'default_posology' => '1 à 2 comprimés par prise (max 3 fois/jour)',
+                'duration' => '3 jours',
+                'instructions' => 'Réservé aux douleurs aiguës non soulagées par le paracétamol seul.',
+                'category' => 'Antalgique',
+            ],
+            [
+                'name' => 'Eludril (Chlorhexidine / Chlorobutanol)',
+                'dosage' => '0,10 %',
+                'form' => 'Solution pour bain de bouche',
+                'default_posology' => '10 à 15 ml pur ou dilué dans un demi-verre d\'eau tiède',
+                'duration' => '7 jours',
+                'instructions' => 'Faire le bain de bouche pendant 1 minute après le brossage des dents (3x/jour). Ne pas avaler.',
+                'category' => 'Bain de bouche',
+            ],
+        ];
+
+        foreach ($meds as $med) {
+            Medication::create(array_merge($med, [
+                'cabinet_id' => $cabinet->id,
+            ]));
+        }
+
+        // 12. Ordonnance de démonstration pour le patient
+        Prescription::create([
+            'cabinet_id' => $cabinet->id,
+            'patient_id' => $primaryPatient->id,
+            'dentist_id' => $dentist->id,
+            'prescribed_at' => $now->copy()->subDays(5)->toDateString(),
+            'notes' => 'Protocole post-dévitalisation et antibioprophylaxie.',
+            'items' => [
+                [
+                    'name' => 'Amoxicilline 1g',
+                    'posology' => '1 comprimé matin et soir pendant 6 jours au cours des repas',
+                ],
+                [
+                    'name' => 'Doliprane 1000mg',
+                    'posology' => '1 comprimé toutes les 6 heures en cas de douleur (max 3g/jour)',
+                ],
+                [
+                    'name' => 'Eludril bain de bouche',
+                    'posology' => '1 bain de bouche 3 fois par jour après brossage pendant 7 jours',
+                ],
+            ],
         ]);
     }
 }

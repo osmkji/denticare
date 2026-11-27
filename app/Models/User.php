@@ -24,7 +24,18 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'is_active',
+        'permissions',
         'phone',
+    ];
+
+    /**
+     * The model's default values for attributes.
+     *
+     * @var array
+     */
+    protected $attributes = [
+        'is_active' => true,
     ];
 
     /**
@@ -47,6 +58,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
+            'permissions' => 'array',
         ];
     }
 
@@ -99,6 +112,43 @@ class User extends Authenticatable
     }
 
     /**
+     * Droits par défaut attribués à une assistante dentaire.
+     *
+     * @return array<string, bool>
+     */
+    public static function defaultAssistantPermissions(): array
+    {
+        return [
+            'manage_appointments' => true,
+            'manage_patients' => true,
+            'manage_waiting_room' => true,
+            'record_payments' => true,
+            'view_daily_cash' => true,
+            'view_global_revenue' => false,
+            'view_clinical_notes' => false,
+        ];
+    }
+
+    /**
+     * Vérifie si l'utilisateur possède une permission granulaire.
+     */
+    public function hasPermission(string $permission): bool
+    {
+        // Le praticien / dentiste titulaire a tous les droits
+        if ($this->isDentist()) {
+            return true;
+        }
+
+        if (! $this->is_active) {
+            return false;
+        }
+
+        $perms = $this->permissions ?? self::defaultAssistantPermissions();
+
+        return (bool) ($perms[$permission] ?? false);
+    }
+
+    /**
      * RBAC : Seul le dentiste peut supprimer un patient.
      */
     public function canDeletePatient(): bool
@@ -115,18 +165,58 @@ class User extends Authenticatable
     }
 
     /**
-     * RBAC : Seul le dentiste a accès aux statistiques financières globales (CA mensuel / annuel).
+     * RBAC : Seul le dentiste ou une assistante avec permission dédiée peut voir le CA global.
      */
     public function canViewGlobalRevenue(): bool
     {
-        return $this->isDentist();
+        return $this->hasPermission('view_global_revenue');
     }
 
     /**
-     * RBAC : L'assistante et le dentiste ont tous les deux accès à l'encaissement du jour.
+     * RBAC : Consultation du journal de caisse du jour.
      */
     public function canViewDailyCash(): bool
     {
-        return $this->isDentist() || $this->isAssistant();
+        return $this->hasPermission('view_daily_cash');
+    }
+
+    /**
+     * RBAC : Prise et modification de rendez-vous.
+     */
+    public function canManageAppointments(): bool
+    {
+        return $this->hasPermission('manage_appointments');
+    }
+
+    /**
+     * RBAC : Gestion administrative des patients.
+     */
+    public function canManagePatients(): bool
+    {
+        return $this->hasPermission('manage_patients');
+    }
+
+    /**
+     * RBAC : Gestion du flux de la salle d'attente.
+     */
+    public function canManageWaitingRoom(): bool
+    {
+        return $this->hasPermission('manage_waiting_room');
+    }
+
+    /**
+     * RBAC : Enregistrement des règlements et encaissements.
+     */
+    public function canRecordPayments(): bool
+    {
+        return $this->hasPermission('record_payments');
+    }
+
+    /**
+     * RBAC : Consultation en lecture seule de l'odontogramme / notes cliniques.
+     */
+    public function canViewClinicalNotes(): bool
+    {
+        return $this->hasPermission('view_clinical_notes');
     }
 }

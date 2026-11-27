@@ -63,6 +63,11 @@ class Patient extends Model
         return $this->hasMany(PatientDocument::class)->orderBy('created_at', 'desc');
     }
 
+    public function prescriptions(): HasMany
+    {
+        return $this->hasMany(Prescription::class)->orderBy('prescribed_at', 'desc');
+    }
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class)->orderBy('paid_at', 'desc');
@@ -79,11 +84,27 @@ class Patient extends Model
     }
 
     /**
-     * Calcule le total facturé des actes cliniques.
+     * Calcule le total des soins réalisés (somme des dental_acts completed + clinical_acts).
      */
     public function getTotalBilledAttribute(): float
     {
-        return (float) $this->clinicalActs()->sum('amount');
+        $clinical = (float) ($this->relationLoaded('clinicalActs')
+            ? $this->clinicalActs->sum('amount')
+            : $this->clinicalActs()->sum('amount'));
+
+        $dental = (float) ($this->relationLoaded('dentalActs')
+            ? $this->dentalActs->where('status', 'completed')->sum('price')
+            : $this->dentalActs()->where('status', 'completed')->sum('price'));
+
+        return round($clinical + $dental, 2);
+    }
+
+    /**
+     * Total des soins réalisés (spécifiquement dental_acts completed).
+     */
+    public function getTotalSoinsRealisesAttribute(): float
+    {
+        return $this->total_billed;
     }
 
     /**
@@ -183,7 +204,8 @@ class Patient extends Model
     public function scopeWithUnpaidBalance(Builder $query): Builder
     {
         return $query->whereRaw('(
-            COALESCE((SELECT SUM(amount) FROM clinical_acts WHERE clinical_acts.patient_id = patients.id), 0) -
+            COALESCE((SELECT SUM(amount) FROM clinical_acts WHERE clinical_acts.patient_id = patients.id), 0) +
+            COALESCE((SELECT SUM(price) FROM dental_acts WHERE dental_acts.patient_id = patients.id AND dental_acts.status = "completed"), 0) -
             COALESCE((SELECT SUM(amount) FROM payments WHERE payments.patient_id = patients.id), 0)
         ) > 0.01');
     }
