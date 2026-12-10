@@ -6,14 +6,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('patients', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('cabinet_id')->constrained('cabinets')->cascadeOnDelete();
+            $table->unsignedBigInteger('cabinet_id')->nullable()->index();
             $table->string('first_name');
             $table->string('last_name');
             $table->date('birth_date')->nullable();
@@ -28,15 +25,11 @@ return new class extends Migration
             $table->text('notes')->nullable();
             $table->timestamps();
 
-            $table->index('cabinet_id');
             $table->index(['cabinet_id', 'cin']);
             $table->index(['cabinet_id', 'phone']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('patients');

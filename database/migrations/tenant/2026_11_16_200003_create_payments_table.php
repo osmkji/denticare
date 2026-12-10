@@ -6,16 +6,13 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('cabinet_id')->constrained('cabinets')->cascadeOnDelete();
+            $table->unsignedBigInteger('cabinet_id')->nullable()->index();
             $table->foreignId('patient_id')->constrained('patients')->cascadeOnDelete();
-            $table->foreignId('recorded_by_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->unsignedBigInteger('recorded_by_id')->nullable()->index();
             $table->decimal('amount', 10, 2);
             $table->enum('payment_method', ['card', 'cash', 'check', 'transfer'])->default('card');
             $table->dateTime('paid_at');
@@ -27,12 +24,8 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('payments');
     }
 };
-

@@ -12,6 +12,8 @@ class DentalAct extends Model
 {
     use HasFactory, BelongsToCabinet;
 
+    protected $connection = 'tenant';
+
     protected $fillable = [
         'cabinet_id',
         'patient_id',

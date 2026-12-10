@@ -148,7 +148,7 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                                     className="h-48 bg-slate-900 relative cursor-pointer overflow-hidden flex items-center justify-center"
                                 >
                                     <img
-                                        src={doc.file_url}
+                                        src={doc.url || doc.file_url}
                                         alt={doc.title}
                                         className="w-full h-full object-contain p-2 group-hover:scale-105 transition duration-300"
                                         onError={(e) => {
@@ -180,7 +180,7 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                                     {/* Actions */}
                                     <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                                         <a
-                                            href={doc.file_url}
+                                            href={doc.url || doc.file_url}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-xs font-bold text-[#2a9d8f] hover:underline"
@@ -311,7 +311,7 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
 
                         <div className="mt-4 flex items-center justify-center bg-black/50 rounded-2xl p-2 min-h-[400px] max-h-[70vh] overflow-hidden">
                             <img
-                                src={previewDoc.file_url}
+                                src={previewDoc.url || previewDoc.file_url}
                                 alt={previewDoc.title}
                                 className="max-w-full max-h-[68vh] object-contain rounded-lg"
                             />
@@ -319,7 +319,7 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
 
                         <div className="mt-4 flex items-center justify-end gap-3 pt-2">
                             <a
-                                href={previewDoc.file_url}
+                                href={previewDoc.url || previewDoc.file_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition"

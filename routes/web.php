@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\CabinetBrandingController;
 use App\Http\Controllers\CabinetController;
 use App\Http\Controllers\ClinicalActController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DentalActController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\PatientDocumentController;
 use App\Http\Controllers\PaymentController;
@@ -23,6 +25,8 @@ Route::get('/', function () {
     }
     return Inertia::render('Welcome');
 });
+
+Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 // Routes protégées par authentification et par l'isolation du cabinet (Multi-Tenant)
 Route::middleware(['auth', 'verified', 'active', 'cabinet'])->group(function () {
@@ -58,6 +62,7 @@ Route::middleware(['auth', 'verified', 'active', 'cabinet'])->group(function () 
     Route::delete('/dental-acts/{dentalAct}', [DentalActController::class, 'destroy'])->name('dental-acts.destroy');
 
     // Documents & Radiographies Patient
+    Route::get('/documents/{document}/download', [PatientDocumentController::class, 'download'])->name('patient-documents.download');
     Route::post('/patients/{patient}/documents', [PatientDocumentController::class, 'store'])->name('patient-documents.store');
     Route::delete('/documents/{document}', [PatientDocumentController::class, 'destroy'])->name('patient-documents.destroy');
 
@@ -69,18 +74,29 @@ Route::middleware(['auth', 'verified', 'active', 'cabinet'])->group(function () 
     Route::get('/medications', [PrescriptionController::class, 'medications'])->name('medications.index');
     Route::post('/patients/{patient}/prescriptions', [PrescriptionController::class, 'store'])->name('prescriptions.store');
 
-    // Impressions PDF (Ordonnance A5, Devis A4, Feuille de soins A4, Reçu A5)
+    // Impressions PDF (Ordonnance A5, Devis A4, Facture A4, Feuille de soins A4, Reçu A5, Carte de visite 85x55mm)
     Route::get('/prescriptions/{prescription}/pdf', [PdfController::class, 'prescriptionPdf'])->name('pdf.prescription');
     Route::get('/patients/{patient}/quote-pdf', [PdfController::class, 'quotePdf'])->name('pdf.quote');
+    Route::get('/patients/{patient}/invoice-pdf', [PdfController::class, 'invoicePdf'])->name('pdf.invoice');
     Route::get('/patients/{patient}/insurance-pdf', [PdfController::class, 'insurancePdf'])->name('pdf.insurance');
     Route::get('/payments/{payment}/receipt-pdf', [PdfController::class, 'receiptPdf'])->name('pdf.receipt');
+    Route::get('/cabinet/business-card-pdf', [PdfController::class, 'businessCardPdf'])->name('pdf.business-card');
 
     // Gestion du Cabinet & Plans SaaS (Maroc)
     Route::get('/cabinet/settings', [CabinetController::class, 'show'])->name('cabinet.settings');
     Route::put('/cabinet/settings', [CabinetController::class, 'update'])->name('cabinet.update');
     Route::post('/subscription/change', [CabinetController::class, 'changeSubscription'])->name('subscription.change');
     Route::post('/cabinet/upgrade-plan', [CabinetController::class, 'updatePlan'])->name('cabinet.plan.update');
-    Route::post('/cabinet/demo-limit', [CabinetController::class, 'reachFreemiumLimit'])->name('cabinet.demo.limit');
+    if (app()->environment('local')) {
+        Route::post('/cabinet/demo-limit', [CabinetController::class, 'reachFreemiumLimit'])->name('cabinet.demo.limit');
+    }
+
+    // Personnalisation des Documents & Identité du Cabinet (Réservé au Chirurgien-Dentiste)
+    Route::get('/settings/branding', [CabinetBrandingController::class, 'edit'])->name('settings.branding');
+    Route::post('/settings/branding', [CabinetBrandingController::class, 'update'])->name('settings.branding.update');
+    Route::post('/settings/branding/translate', [CabinetBrandingController::class, 'translateToArabic'])->name('settings.branding.translate');
+    Route::get('/settings/branding/asset/{type}', [CabinetBrandingController::class, 'asset'])->name('settings.branding.asset');
+    Route::delete('/settings/branding/asset/{type}', [CabinetBrandingController::class, 'destroyAsset'])->name('settings.branding.asset.destroy');
 
     // Gestion de l'Équipe & Permissions (Réservé au Chirurgien-Dentiste titulaire)
     Route::get('/settings/team', [TeamMemberController::class, 'index'])->name('team.index');
@@ -96,7 +112,7 @@ Route::middleware(['auth', 'verified', 'active', 'cabinet'])->group(function () 
     // Chatbot IA DentiCare Assistant (Darija / Français / Arabe)
     Route::get('/ai-assistant/status', [AiAssistantController::class, 'status'])->name('ai.status');
     Route::get('/ai-assistant/history', [AiAssistantController::class, 'history'])->name('ai.history');
-    Route::post('/ai-assistant/chat', [AiAssistantController::class, 'chat'])->name('ai.chat');
+    Route::post('/ai-assistant/chat', [AiAssistantController::class, 'chat'])->middleware('throttle:20,1')->name('ai.chat');
     Route::post('/ai-assistant/reset', [AiAssistantController::class, 'reset'])->name('ai.reset');
 });
 

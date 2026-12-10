@@ -13,6 +13,8 @@ class Patient extends Model
 {
     use HasFactory, BelongsToCabinet;
 
+    protected $connection = 'tenant';
+
     protected $fillable = [
         'cabinet_id',
         'first_name',
@@ -138,23 +140,56 @@ class Patient extends Model
     public function getTeethStatusMapAttribute(): array
     {
         $map = [];
-        $acts = $this->relationLoaded('dentalActs') ? $this->dentalActs : $this->dentalActs()->get();
+        $user = auth()->user();
+        $canViewNotes = $user ? ($user->canViewClinicalNotes() && \Illuminate\Support\Facades\Gate::allows('viewAny', DentalAct::class)) : true;
+
+        $acts = $this->relationLoaded('dentalActs') && $this->dentalActs->isNotEmpty()
+            ? $this->dentalActs
+            : ($canViewNotes ? $this->dentalActs()->get() : collect([]));
 
         foreach ($acts as $act) {
             if ($act->tooth_number && !isset($map[$act->tooth_number])) {
-                $map[$act->tooth_number] = [
+                $item = [
                     'id' => $act->id,
                     'act_type' => $act->act_type,
                     'status' => $act->status,
                     'description' => $act->description,
                     'price' => (float) $act->price,
-                    'clinical_notes' => $act->clinical_notes,
                     'performed_at' => $act->performed_at?->format('Y-m-d'),
                 ];
+
+                if ($canViewNotes) {
+                    $item['clinical_notes'] = $act->clinical_notes;
+                }
+
+                $map[$act->tooth_number] = $item;
             }
         }
 
         return $map;
+    }
+
+    /**
+     * Sérialisation sécurisée : masque les données cliniques sensibles si non autorisé.
+     */
+    public function toArray(): array
+    {
+        $array = parent::toArray();
+        $user = auth()->user();
+
+        if ($user && (! $user->canViewClinicalNotes() || \Illuminate\Support\Facades\Gate::denies('viewAny', DentalAct::class))) {
+            unset($array['medical_history']);
+            unset($array['dental_acts']);
+            unset($array['prescriptions']);
+
+            if (isset($array['teeth_status_map']) && is_array($array['teeth_status_map'])) {
+                foreach ($array['teeth_status_map'] as $tooth => $info) {
+                    unset($array['teeth_status_map'][$tooth]['clinical_notes']);
+                }
+            }
+        }
+
+        return $array;
     }
 
     /**
@@ -203,10 +238,10 @@ class Patient extends Model
      */
     public function scopeWithUnpaidBalance(Builder $query): Builder
     {
-        return $query->whereRaw('(
+        return $query->whereRaw("(
             COALESCE((SELECT SUM(amount) FROM clinical_acts WHERE clinical_acts.patient_id = patients.id), 0) +
-            COALESCE((SELECT SUM(price) FROM dental_acts WHERE dental_acts.patient_id = patients.id AND dental_acts.status = "completed"), 0) -
+            COALESCE((SELECT SUM(price) FROM dental_acts WHERE dental_acts.patient_id = patients.id AND dental_acts.status = 'completed'), 0) -
             COALESCE((SELECT SUM(amount) FROM payments WHERE payments.patient_id = patients.id), 0)
-        ) > 0.01');
+        ) > 0.01");
     }
 }

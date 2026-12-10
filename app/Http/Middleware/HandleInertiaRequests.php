@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Cabinet;
 use App\Models\Patient;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -32,16 +33,28 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user();
         $cabinet = $user ? $user->cabinet : null;
-        $patientCount = $cabinet ? Patient::where('cabinet_id', $cabinet->id)->count() : 0;
+        $patientCount = $cabinet
+            ? Cabinet::runAs($cabinet, fn () => Patient::where('cabinet_id', $cabinet->id)->count())
+            : 0;
+
+        $locale = app()->getLocale();
+        if (! in_array($locale, ['fr', 'ar', 'en'], true)) {
+            $locale = 'fr';
+        }
 
         return [
             ...parent::share($request),
+            'locale' => $locale,
+            'is_rtl' => $locale === 'ar',
+            'available_locales' => ['fr', 'ar', 'en'],
+            'translations' => fn () => $this->loadTranslations($locale),
             'auth' => [
                 'user' => $user ? [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
                     'role' => $user->role,
+                    'locale' => $user->locale ?? $locale,
                     'is_active' => (bool) $user->is_active,
                     'is_dentist' => $user->isDentist(),
                     'is_assistant' => $user->isAssistant(),
@@ -64,9 +77,22 @@ class HandleInertiaRequests extends Middleware
                 'cabinet' => $cabinet ? [
                     'id' => $cabinet->id,
                     'name' => $cabinet->name,
+                    'name_ar' => $cabinet->name_ar,
                     'address' => $cabinet->address,
+                    'address_ar' => $cabinet->address_ar,
                     'phone' => $cabinet->phone,
                     'city' => $cabinet->city,
+                    'city_ar' => $cabinet->city_ar,
+                    'email' => $cabinet->email,
+                    'website' => $cabinet->website,
+                    'specialty' => $cabinet->specialty,
+                    'specialty_ar' => $cabinet->specialty_ar,
+                    'inpe_number' => $cabinet->inpe_number,
+                    'ice_number' => $cabinet->ice_number,
+                    'brand_color' => $cabinet->brand_color ?: '#0f4c5c',
+                    'secondary_color' => $cabinet->secondary_color ?: '#2a9d8f',
+                    'template_style' => $cabinet->template_style ?: 'modern',
+                    'document_footer' => $cabinet->document_footer,
                     'plan' => $cabinet->plan,
                     'patient_count' => $patientCount,
                     'is_free' => $cabinet->isFree(),
@@ -92,7 +118,29 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
                 'upgrade_required' => fn () => $request->session()->get('upgrade_required'),
+                'arabic_translated' => fn () => $request->session()->get('arabic_translated'),
             ],
         ];
+    }
+
+    /**
+     * Charge le dictionnaire JSON de la locale active depuis lang/{locale}.json.
+     *
+     * @return array<string, string>
+     */
+    protected function loadTranslations(string $locale): array
+    {
+        $path = lang_path("{$locale}.json");
+        if (! is_file($path)) {
+            $path = base_path("lang/{$locale}.json");
+        }
+
+        if (! is_file($path)) {
+            return [];
+        }
+
+        $decoded = json_decode((string) file_get_contents($path), true);
+
+        return is_array($decoded) ? $decoded : [];
     }
 }

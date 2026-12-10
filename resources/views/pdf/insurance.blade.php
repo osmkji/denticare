@@ -6,156 +6,95 @@
     <style>
         @page {
             size: a4 portrait;
-            margin: 15mm 15mm 18mm 15mm;
+            margin: 14mm 14mm 18mm 14mm;
         }
         body {
-            font-family: 'DejaVu Sans', 'Helvetica Neue', Arial, sans-serif;
-            color: #0f172a;
-            font-size: 10.5px;
+            font-size: 10px;
             line-height: 1.4;
-            margin: 0;
-            padding: 0;
-        }
-        .header-official {
-            border: 2px solid #0f4c5c;
-            border-radius: 8px;
-            padding: 10px 14px;
-            margin-bottom: 15px;
-            background-color: #f8fafc;
-        }
-        .org-badge {
-            float: right;
-            background-color: #0f4c5c;
-            color: #ffffff;
-            font-size: 13px;
-            font-weight: bold;
-            padding: 6px 14px;
-            border-radius: 6px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .doc-title {
-            font-size: 14px;
-            font-weight: bold;
-            color: #0f4c5c;
-            text-transform: uppercase;
-        }
-        .doc-subtitle {
-            font-size: 9px;
-            color: #64748b;
-            text-transform: uppercase;
-            margin-top: 2px;
-        }
-        .clear {
-            clear: both;
         }
         .section-box {
             border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            padding: 10px 12px;
-            margin-bottom: 12px;
+            border-radius: {{ $branding['templateStyle'] === 'classic' ? '2px' : '6px' }};
+            padding: 9px 12px;
+            margin-bottom: 11px;
         }
         .section-header {
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: bold;
-            color: #0f4c5c;
+            color: {{ $branding['brandColor'] }};
             text-transform: uppercase;
             border-bottom: 1px solid #e2e8f0;
             padding-bottom: 4px;
-            margin-bottom: 8px;
+            margin-bottom: 7px;
             letter-spacing: 0.5px;
         }
         .table-data {
             width: 100%;
+            border-collapse: collapse;
         }
         .table-data td {
-            font-size: 10px;
-            padding: 3px 0;
+            font-size: 9.5px;
+            padding: 2.5px 0;
             vertical-align: top;
         }
         .label {
             color: #64748b;
-            font-weight: normal;
         }
         .value {
             color: #0f172a;
             font-weight: bold;
         }
-        .table-acts {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 6px;
-            margin-bottom: 15px;
-        }
-        .table-acts th {
-            background-color: #f1f5f9;
-            color: #0f4c5c;
-            font-size: 9.5px;
-            font-weight: bold;
-            text-transform: uppercase;
-            border: 1px solid #cbd5e1;
-            padding: 6px 8px;
-            text-align: left;
-        }
-        .table-acts td {
-            border: 1px solid #cbd5e1;
-            padding: 7px 8px;
-            font-size: 9.5px;
-        }
-        .table-acts tr:nth-child(even) td {
-            background-color: #fafafa;
-        }
         .total-row td {
-            background-color: #f8fafc !important;
+            background-color: {{ $branding['brandSoftBg'] }} !important;
             font-weight: bold;
-            border-top: 2px solid #0f4c5c;
+            border-top: 2px solid {{ $branding['brandColor'] }};
         }
         .stamps-grid {
-            margin-top: 15px;
+            margin-top: 12px;
         }
         .stamp-box {
-            width: 48%;
+            width: 47%;
             float: left;
             border: 1px dashed #cbd5e1;
             border-radius: 6px;
-            padding: 10px;
+            padding: 8px;
             text-align: center;
-            height: 90px;
+            min-height: 85px;
             background-color: #ffffff;
         }
         .stamp-box-right {
-            width: 48%;
+            width: 47%;
             float: right;
             border: 1px dashed #cbd5e1;
             border-radius: 6px;
-            padding: 10px;
+            padding: 8px;
             text-align: center;
-            height: 90px;
+            min-height: 85px;
             background-color: #ffffff;
         }
-        .footer {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            text-align: center;
-            font-size: 8.5px;
-            color: #94a3b8;
-            border-top: 1px solid #e2e8f0;
-            padding-top: 5px;
-        }
     </style>
+    @include('pdf.partials.branding-css', ['branding' => $branding, 'compact' => true])
 </head>
 <body>
-    <div class="header-official">
-        <div class="org-badge">
-            {{ strtoupper($patient->insurance_type !== 'none' ? $patient->insurance_type : 'AMO / MUTUELLE') }}
-        </div>
-        <div>
-            <div class="doc-title">Feuille de Soins Médico-Dentaires</div>
-            <div class="doc-subtitle">Assurance Maladie Obligatoire & Mutuelles Complémentaires</div>
-        </div>
-        <div class="clear"></div>
+    @include('pdf.partials.letterhead', [
+        'branding' => $branding,
+        'showInpe' => true,
+        'showIce' => true,
+        'docDateLabel' => strtoupper($patient->insurance_type !== 'none' ? $patient->insurance_type : 'AMO / MUTUELLE'),
+        'rightExtra' => 'Feuille de Soins Médico-Dentaires',
+    ])
+
+    <div class="doc-banner">
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+                <td style="font-size: 12.5px; font-weight: bold; text-transform: uppercase;">
+                    FEUILLE DE SOINS MÉDICO-DENTAIRES
+                </td>
+                <td style="text-align: right; font-size: 9.5px;">
+                    Assurance Maladie Obligatoire & Mutuelles Complémentaires
+                </td>
+            </tr>
+        </table>
     </div>
 
     <!-- 1. IDENTIFICATION DU PRATICIEN ET DU CABINET -->
@@ -165,27 +104,27 @@
             <tr>
                 <td style="width: 50%;">
                     <span class="label">Chirurgien-Dentiste :</span>
-                    <span class="value">Dr. {{ $dentist->name ?? 'Sophie Martin' }}</span>
+                    <span class="value">{{ $branding['doctorDisplayName'] }}</span>
                 </td>
                 <td style="width: 50%;">
-                    <span class="label">N° Inscription à l'Ordre :</span>
-                    <span class="value">12480 / CNOMD</span>
+                    <span class="label">N° INPE :</span>
+                    <span class="value font-mono">{{ $branding['inpeNumber'] ?: 'Non renseigné' }}</span>
                 </td>
             </tr>
             <tr>
                 <td>
                     <span class="label">Structure :</span>
-                    <span class="value">{{ $cabinet->name ?? 'Cabinet Dentaire DentiCare' }}</span>
+                    <span class="value">{{ $branding['cabinetName'] }}</span>
                 </td>
                 <td>
-                    <span class="label">Identifiant Fiscal / INPE :</span>
-                    <span class="value">48920184</span>
+                    <span class="label">ICE / Patente :</span>
+                    <span class="value font-mono">{{ $branding['iceNumber'] ?: 'Non renseigné' }}</span>
                 </td>
             </tr>
             <tr>
                 <td colspan="2">
                     <span class="label">Adresse professionnelle :</span>
-                    <span class="value">{{ $cabinet->address ?? '15 Avenue des Champs-Élysées' }}, {{ $cabinet->city ?? 'Paris' }} • Tél : {{ $cabinet->phone ?? '05 22 00 11 22' }}</span>
+                    <span class="value">{{ $branding['address'] ?? '—' }}, {{ $branding['city'] ?? '—' }} • Tél : {{ $branding['phone'] }}</span>
                 </td>
             </tr>
         </table>
@@ -208,11 +147,11 @@
             <tr>
                 <td>
                     <span class="label">N° Matricule / Immatriculation :</span>
-                    <span class="value" style="font-family: monospace;">{{ $patient->insurance_number ?? 'Non renseigné' }}</span>
+                    <span class="value font-mono">{{ $patient->insurance_number ?? 'Non renseigné' }}</span>
                 </td>
                 <td>
                     <span class="label">N° CIN :</span>
-                    <span class="value" style="font-family: monospace;">{{ $patient->cin ?? 'Non renseigné' }}</span>
+                    <span class="value font-mono">{{ $patient->cin ?? 'Non renseigné' }}</span>
                 </td>
             </tr>
             <tr>
@@ -231,8 +170,8 @@
     <!-- 3. ACTES DENTAIRES RÉALISÉS ET HONORAIRES -->
     <div class="section-box" style="margin-bottom: 0;">
         <div class="section-header">3. Relevé des Actes Dentaires Réalisés & Honoraires Perçus</div>
-        
-        <table class="table-acts">
+
+        <table class="table-acts" style="margin-bottom: 4px;">
             <thead>
                 <tr>
                     <th style="width: 14%;">Date de Soin</th>
@@ -245,26 +184,26 @@
             <tbody>
                 @forelse($completedActs as $act)
                     <tr>
-                        <td style="font-family: monospace;">
+                        <td class="font-mono">
                             {{ $act->performed_at ? \Carbon\Carbon::parse($act->performed_at)->format('d/m/Y') : ($act->created_at ? $act->created_at->format('d/m/Y') : '—') }}
                         </td>
-                        <td style="text-align: center; font-weight: bold; font-family: monospace;">
+                        <td class="font-mono" style="text-align: center; font-weight: bold;">
                             {{ $act->tooth_number ? '#' . $act->tooth_number : 'Arcades' }}
                         </td>
                         <td>
                             <strong>{{ $act->description }}</strong>
-                            <div style="font-size: 8.5px; color: #64748b;">Acte conforme NGAP/CCAM dentaire</div>
+                            <div style="font-size: 8px; color: #64748b;">Acte conforme NGAP/CCAM dentaire</div>
                         </td>
                         <td style="text-align: center; color: #047857; font-weight: bold;">
                             Réalisé
                         </td>
-                        <td style="text-align: right; font-weight: bold; font-family: monospace;">
+                        <td class="font-mono" style="text-align: right; font-weight: bold;">
                             {{ number_format($act->price ?? $act->amount, 2, ',', ' ') }} DH
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" style="text-align: center; padding: 18px; color: #64748b;">
+                        <td colspan="5" style="text-align: center; padding: 16px; color: #64748b;">
                             Aucun soin réalisé pour ce patient.
                         </td>
                     </tr>
@@ -274,7 +213,7 @@
                     <td colspan="4" style="text-align: right; text-transform: uppercase;">
                         Total des Honoraires Praticien Facturés (DH) :
                     </td>
-                    <td style="text-align: right; color: #0f4c5c; font-size: 11px; font-family: monospace;">
+                    <td class="font-mono" style="text-align: right; color: {{ $branding['brandColor'] }}; font-size: 10.5px;">
                         {{ number_format($totalAmount, 2, ',', ' ') }} DH
                     </td>
                 </tr>
@@ -285,20 +224,20 @@
     <!-- 4. ATTESTATION & SIGNATURES -->
     <div class="stamps-grid">
         <div class="stamp-box">
-            <div style="font-size: 9.5px; font-weight: bold; color: #0f4c5c;">Signature de l'Assuré / Bénéficiaire</div>
+            <div style="font-size: 9px; font-weight: bold; color: {{ $branding['brandColor'] }};">Signature de l'Assuré / Bénéficiaire</div>
             <div style="font-size: 8px; color: #64748b; margin-top: 2px;">Atteste l'exactitude des soins reçus</div>
         </div>
 
         <div class="stamp-box-right">
-            <div style="font-size: 9.5px; font-weight: bold; color: #0f4c5c;">Cachet & Signature du Médecin Dentiste</div>
-            <div style="font-size: 8px; color: #64748b; margin-top: 2px;">Fait à {{ $cabinet->city ?? 'Paris' }}, le {{ \Carbon\Carbon::now()->format('d/m/Y') }}</div>
+            <div style="font-size: 9px; font-weight: bold; color: {{ $branding['brandColor'] }};">Cachet & Signature du Médecin Dentiste</div>
+            <div style="font-size: 8px; color: #64748b; margin-top: 2px;">Fait à {{ $branding['city'] ?? 'Maroc' }}, le {{ \Carbon\Carbon::now()->format('d/m/Y') }}</div>
+            @if(!empty($branding['stampDataUri']))
+                <img src="{{ $branding['stampDataUri'] }}" alt="Cachet et signature" style="max-height: 48px; max-width: 130px; margin: 4px auto 0 auto; display: block;">
+            @endif
         </div>
         <div class="clear"></div>
     </div>
 
-    <div class="footer">
-        Généré par DentiCare — Logiciel de Gestion pour Cabinets Dentaires
-    </div>
+    @include('pdf.partials.footer', ['branding' => $branding])
 </body>
 </html>
-

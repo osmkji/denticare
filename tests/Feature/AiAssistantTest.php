@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Appointment;
 use App\Models\Cabinet;
+use App\Models\ChatConversation;
 use App\Models\ChatMessage;
 use App\Models\Patient;
 use App\Models\User;
@@ -90,7 +91,7 @@ class AiAssistantTest extends TestCase
             'upgrade_required' => true,
         ]);
 
-        $this->assertDatabaseCount('chat_messages', 0);
+        $this->assertDatabaseCount('chat_messages', 0, 'tenant');
     }
 
     /**
@@ -123,12 +124,12 @@ class AiAssistantTest extends TestCase
             'user_id' => $this->dentistPro->id,
             'role' => 'user',
             'content' => 'Quels sont les créneaux libres aujourd\'hui ?',
-        ]);
+        ], 'tenant');
 
         $this->assertDatabaseHas('chat_messages', [
             'cabinet_id' => $this->proCabinet->id,
             'role' => 'assistant',
-        ]);
+        ], 'tenant');
 
         $this->assertEquals(2, ChatMessage::where('cabinet_id', $this->proCabinet->id)->count());
     }
@@ -369,11 +370,12 @@ class AiAssistantTest extends TestCase
             'cabinet_id' => $this->proCabinet->id,
             'role' => 'assistant',
             'content' => 'Salam Dr. Alami ! Voici la réponse générée par Google Gemini 2.5 Flash.',
-        ]);
+        ], 'tenant');
 
         \Illuminate\Support\Facades\Http::assertSent(function ($request) {
             return str_contains($request->url(), 'generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent')
-                && str_contains($request->url(), 'key=fake-gemini-key')
+                && ! str_contains($request->url(), 'key=')
+                && $request->hasHeader('x-goog-api-key', 'fake-gemini-key')
                 && isset($request['systemInstruction']['parts'][0]['text'])
                 && isset($request['contents'][0]['parts'][0]['text']);
         });
@@ -448,7 +450,7 @@ class AiAssistantTest extends TestCase
             'cabinet_id' => $this->proCabinet->id,
             'role' => 'assistant',
             'content' => 'Réponse générée avec succès par le modèle de secours gemini-3.8-flash-lite.',
-        ]);
+        ], 'tenant');
     }
 
     /**
@@ -489,6 +491,106 @@ class AiAssistantTest extends TestCase
             'cabinet_id' => $this->proCabinet->id,
             'role' => 'assistant',
             'content' => $reply,
+        ], 'tenant');
+    }
+
+    /**
+     * Test 16 : Anonymisation stricte des patients envoyés à Google (aucun nom réel, téléphone ni CIN).
+     */
+    public function test_patient_context_is_anonymized_before_sending_to_google(): void
+    {
+        config(['services.ai.key' => 'fake-key']);
+        config(['services.ai.send_patient_names' => false]);
+
+        $patient = Patient::create([
+            'cabinet_id' => $this->proCabinet->id,
+            'first_name' => 'Mohamed',
+            'last_name' => 'El Alami Secret',
+            'phone' => '0612345678',
+            'cin' => 'AB998877',
         ]);
+
+        Appointment::create([
+            'cabinet_id' => $this->proCabinet->id,
+            'patient_id' => $patient->id,
+            'dentist_id' => $this->dentistPro->id,
+            'motif' => 'Détartrage',
+            'scheduled_at' => now()->startOfDay()->addHours(10),
+            'arrived_at' => now()->startOfDay()->addHours(9)->addMinutes(50),
+            'duration_minutes' => 30,
+            'status' => 'waiting',
+        ]);
+
+        \Illuminate\Support\Facades\Http::fake([
+            'generativelanguage.googleapis.com/*' => \Illuminate\Support\Facades\Http::response([
+                'candidates' => [
+                    [
+                        'content' => [
+                            'parts' => [
+                                ['text' => 'Réponse IA avec contexte anonymisé'],
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->actingAs($this->dentistPro)->postJson(route('ai.chat'), [
+            'message' => 'Qui attend en salle d\'attente ?',
+        ]);
+
+        $response->assertOk();
+
+        \Illuminate\Support\Facades\Http::assertSent(function ($request) {
+            $systemInstruction = $request['systemInstruction']['parts'][0]['text'] ?? '';
+            // Le nom réel, téléphone et CIN ne doivent JAMAIS apparaître
+            return ! str_contains($systemInstruction, 'Mohamed El Alami Secret')
+                && ! str_contains($systemInstruction, '0612345678')
+                && ! str_contains($systemInstruction, 'AB998877')
+                && str_contains($systemInstruction, 'Patient 1');
+        });
+    }
+
+    /**
+     * Test 17 : Isolation des conversations par utilisateur (l'assistante ne voit pas les conversations du dentiste).
+     */
+    public function test_assistant_cannot_see_dentist_conversations_in_history(): void
+    {
+        $assistant = User::create([
+            'cabinet_id' => $this->proCabinet->id,
+            'name' => 'Assistante Pro',
+            'email' => 'assistante.pro@denticare.ma',
+            'role' => 'assistant',
+            'password' => bcrypt('password'),
+            'is_active' => true,
+            'permissions' => [
+                'view_all_conversations' => false,
+            ],
+        ]);
+
+        // Conversation créée par le dentiste
+        $dentistConv = ChatConversation::create([
+            'cabinet_id' => $this->proCabinet->id,
+            'user_id' => $this->dentistPro->id,
+            'title' => 'Discussion dentiste confidentielle',
+        ]);
+
+        ChatMessage::create([
+            'cabinet_id' => $this->proCabinet->id,
+            'user_id' => $this->dentistPro->id,
+            'conversation_id' => $dentistConv->id,
+            'role' => 'user',
+            'content' => 'Question confidentielle du praticien',
+        ]);
+
+        // L'assistante consulte l'historique : elle ne doit pas voir les messages du dentiste
+        $response = $this->actingAs($assistant)->getJson(route('ai.history'));
+        $response->assertOk();
+        $this->assertEmpty($response->json('messages'));
+
+        // Le dentiste consulte l'historique : il voit sa conversation
+        $dentistResponse = $this->actingAs($this->dentistPro)->getJson(route('ai.history'));
+        $dentistResponse->assertOk();
+        $this->assertNotEmpty($dentistResponse->json('messages'));
     }
 }

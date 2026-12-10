@@ -77,16 +77,18 @@ class DentiCareSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
-        $otherPatient = Patient::create([
-            'cabinet_id' => $otherCabinet->id,
-            'first_name' => 'Jean',
-            'last_name' => 'Secret',
-            'email' => 'jean.secret@example.fr',
-            'phone' => '06 55 44 33 22',
-            'birth_date' => '1985-04-12',
-            'address' => '42 Rue de la République, Lyon',
-            'notes' => 'Patient du cabinet de Lyon (inaccessible depuis DentiCare Paris).',
-        ]);
+        $otherPatient = Cabinet::runAs($otherCabinet, function () use ($otherCabinet) {
+            return Patient::create([
+                'cabinet_id' => $otherCabinet->id,
+                'first_name' => 'Jean',
+                'last_name' => 'Secret',
+                'email' => 'jean.secret@example.fr',
+                'phone' => '06 55 44 33 22',
+                'birth_date' => '1985-04-12',
+                'address' => '42 Rue de la République, Lyon',
+                'notes' => 'Patient du cabinet de Lyon (inaccessible depuis DentiCare Paris).',
+            ]);
+        });
 
         // 5. Création d'une cohorte de patients réalistes avec CIN et Mutuelles (CNSS, CNOPS, Privée)
         $patientsData = [
@@ -204,12 +206,13 @@ class DentiCareSeeder extends Seeder
             ],
         ];
 
-        $createdPatients = [];
-        foreach ($patientsData as $data) {
-            $createdPatients[] = Patient::create(array_merge($data, [
-                'cabinet_id' => $cabinet->id,
-            ]));
-        }
+        Cabinet::runAs($cabinet, function () use ($cabinet, $dentist, $patientsData) {
+            $createdPatients = [];
+            foreach ($patientsData as $data) {
+                $createdPatients[] = Patient::create(array_merge($data, [
+                    'cabinet_id' => $cabinet->id,
+                ]));
+            }
 
         // 6. Rendez-vous (Agenda & File d'attente)
         $now = Carbon::now();
@@ -602,34 +605,36 @@ class DentiCareSeeder extends Seeder
             ],
         ];
 
-        foreach ($meds as $med) {
-            Medication::create(array_merge($med, [
-                'cabinet_id' => $cabinet->id,
-            ]));
-        }
+            foreach ($meds as $med) {
+                Medication::withoutGlobalScopes()->firstOrCreate(
+                    ['name' => $med['name']],
+                    array_merge($med, ['cabinet_id' => $cabinet->id])
+                );
+            }
 
-        // 12. Ordonnance de démonstration pour le patient
-        Prescription::create([
-            'cabinet_id' => $cabinet->id,
-            'patient_id' => $primaryPatient->id,
-            'dentist_id' => $dentist->id,
-            'prescribed_at' => $now->copy()->subDays(5)->toDateString(),
-            'notes' => 'Protocole post-dévitalisation et antibioprophylaxie.',
-            'items' => [
-                [
-                    'name' => 'Amoxicilline 1g',
-                    'posology' => '1 comprimé matin et soir pendant 6 jours au cours des repas',
+            // 12. Ordonnance de démonstration pour le patient
+            Prescription::create([
+                'cabinet_id' => $cabinet->id,
+                'patient_id' => $primaryPatient->id,
+                'dentist_id' => $dentist->id,
+                'prescribed_at' => $now->copy()->subDays(5)->toDateString(),
+                'notes' => 'Protocole post-dévitalisation et antibioprophylaxie.',
+                'items' => [
+                    [
+                        'name' => 'Amoxicilline 1g',
+                        'posology' => '1 comprimé matin et soir pendant 6 jours au cours des repas',
+                    ],
+                    [
+                        'name' => 'Doliprane 1000mg',
+                        'posology' => '1 comprimé toutes les 6 heures en cas de douleur (max 3g/jour)',
+                    ],
+                    [
+                        'name' => 'Eludril bain de bouche',
+                        'posology' => '1 bain de bouche 3 fois par jour après brossage pendant 7 jours',
+                    ],
                 ],
-                [
-                    'name' => 'Doliprane 1000mg',
-                    'posology' => '1 comprimé toutes les 6 heures en cas de douleur (max 3g/jour)',
-                ],
-                [
-                    'name' => 'Eludril bain de bouche',
-                    'posology' => '1 bain de bouche 3 fois par jour après brossage pendant 7 jours',
-                ],
-            ],
-        ]);
+            ]);
+        });
     }
 }
 

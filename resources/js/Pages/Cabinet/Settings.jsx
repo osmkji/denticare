@@ -3,7 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import UpgradeModal from '@/Components/UpgradeModal';
 import { Head, useForm, router, Link, usePage } from '@inertiajs/react';
 
-export default function CabinetSettings({ auth, cabinet, patientCount, activeUsersCount, plans, subscriptionEndsAtFormatted }) {
+export default function CabinetSettings({ auth, cabinet, patientCount, activeUsersCount, plans, subscriptionEndsAtFormatted, isLocalEnv }) {
     const [showUpgradeModal, setShowUpgradeModal] = useState(false);
     const { errors, flash } = usePage().props;
 
@@ -24,7 +24,9 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
     };
 
     const handleDemo50Patients = () => {
-        router.post(route('cabinet.demo.limit'));
+        if (route().has('cabinet.demo.limit')) {
+            router.post(route('cabinet.demo.limit'));
+        }
     };
 
     const isDentist = auth.user?.is_dentist;
@@ -55,12 +57,20 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                     </div>
 
                     {isDentist && (
-                        <Link
-                            href={route('team.index')}
-                            className="px-4 py-2.5 rounded-2xl bg-[#0f4c5c] hover:bg-[#146c82] dark:bg-[#2a9d8f] dark:hover:bg-[#238276] text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2 self-start sm:self-auto"
-                        >
-                            <span>👥 Gérer l'Équipe & Permissions →</span>
-                        </Link>
+                        <div className="flex items-center gap-2.5 flex-wrap self-start sm:self-auto">
+                            <Link
+                                href={route('settings.branding')}
+                                className="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-bold text-xs transition flex items-center gap-2"
+                            >
+                                <span>🎨 Documents & Carte de Visite →</span>
+                            </Link>
+                            <Link
+                                href={route('team.index')}
+                                className="px-4 py-2.5 rounded-2xl bg-[#0f4c5c] hover:bg-[#146c82] dark:bg-[#2a9d8f] dark:hover:bg-[#238276] text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2"
+                            >
+                                <span>👥 Gérer l'Équipe & Permissions →</span>
+                            </Link>
+                        </div>
                     )}
                 </div>
             }
@@ -71,6 +81,19 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                 show={showUpgradeModal}
                 onClose={() => setShowUpgradeModal(false)}
             />
+
+            {/* Banner for pending plan upgrade request */}
+            {cabinet.pending_plan && (
+                <div className="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-sm flex items-start gap-3 shadow-sm animate-fade-in">
+                    <span className="text-lg">⏳</span>
+                    <div className="flex-1">
+                        <h4 className="font-bold text-sm">Demande d'abonnement en cours de validation</h4>
+                        <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-300">
+                            Votre demande de passage au forfait <strong className="uppercase font-bold">{cabinet.pending_plan}</strong> a été enregistrée. Le forfait sera activé après validation du paiement.
+                        </p>
+                    </div>
+                </div>
+            )}
 
             {/* Error / Alert banner if downgrade or operation failed */}
             {(errors.plan || flash?.error) && (
@@ -85,33 +108,35 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                 </div>
             )}
 
-            {/* Test Helper Card for Freemium Limit */}
-            <div className="mb-8 p-6 rounded-2xl bg-gradient-to-r from-[#0f4c5c] via-slate-900 to-slate-900 text-white shadow-lg relative overflow-hidden">
-                <div className="absolute top-0 right-0 -mt-10 -mr-10 w-44 h-44 bg-[#2a9d8f]/20 rounded-full blur-3xl pointer-events-none" />
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative z-10">
-                    <div>
-                        <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded bg-amber-400 text-amber-950">
-                            Simulateur Freemium Maroc
-                        </span>
-                        <h2 className="text-lg font-bold mt-1 text-white">
-                            Tester le Seuil de 50 Patients et la Modale "Passer à DentiCare Pro"
-                        </h2>
-                        <p className="text-xs text-teal-100/80 mt-0.5">
-                            Votre cabinet compte actuellement <strong className="text-white">{patientCount} dossier(s) patient(s)</strong> et <strong className="text-white">{activeUsersCount} utilisateur(s) actif(s)</strong> sur la formule <strong className="uppercase text-amber-300">{cabinet.plan}</strong>.
-                        </p>
-                    </div>
+            {/* Test Helper Card for Freemium Limit (Environnement local uniquement) */}
+            {isLocalEnv && (
+                <div className="mb-8 p-6 rounded-2xl bg-gradient-to-r from-[#0f4c5c] via-slate-900 to-slate-900 text-white shadow-lg relative overflow-hidden">
+                    <div className="absolute top-0 right-0 -mt-10 -mr-10 w-44 h-44 bg-[#2a9d8f]/20 rounded-full blur-3xl pointer-events-none" />
+                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative z-10">
+                        <div>
+                            <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded bg-amber-400 text-amber-950">
+                                Simulateur Freemium Maroc (Local)
+                            </span>
+                            <h2 className="text-lg font-bold mt-1 text-white">
+                                Tester le Seuil de 50 Patients et la Modale "Passer à DentiCare Pro"
+                            </h2>
+                            <p className="text-xs text-teal-100/80 mt-0.5">
+                                Votre cabinet compte actuellement <strong className="text-white">{patientCount} dossier(s) patient(s)</strong> et <strong className="text-white">{activeUsersCount} utilisateur(s) actif(s)</strong> sur la formule <strong className="uppercase text-amber-300">{cabinet.plan}</strong>.
+                            </p>
+                        </div>
 
-                    <div className="flex items-center gap-3 shrink-0">
-                        <button
-                            type="button"
-                            onClick={handleDemo50Patients}
-                            className="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shadow-md transition"
-                        >
-                            ⚡ Amener le cabinet à 50 patients
-                        </button>
+                        <div className="flex items-center gap-3 shrink-0">
+                            <button
+                                type="button"
+                                onClick={handleDemo50Patients}
+                                className="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shadow-md transition"
+                            >
+                                ⚡ Amener le cabinet à 50 patients
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
+            )}
 
             {/* Plans Comparison & SaaS Pricing in Moroccan Dirhams (DH) */}
             <div className="mb-10">

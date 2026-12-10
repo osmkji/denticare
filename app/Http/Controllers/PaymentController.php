@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -96,7 +97,10 @@ class PaymentController extends Controller
         abort_if(! $request->user()->canRecordPayments(), 403, 'Permission insuffisante pour enregistrer un règlement.');
 
         $validated = $request->validate([
-            'patient_id' => 'required|exists:patients,id',
+            'patient_id' => [
+                'required',
+                Rule::exists(Patient::class, 'id')->where('cabinet_id', $request->user()->tenant_id),
+            ],
             'amount' => 'required|numeric|min:0.01',
             'payment_method' => 'required|in:card,cash,check,transfer',
             'paid_at' => 'required|date',

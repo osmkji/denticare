@@ -168,7 +168,7 @@ class TeamManagementTest extends TestCase
         $response->assertSessionHas('success');
 
         $this->assertDatabaseHas('users', [
-            'cabinet_id' => $cabinet->id,
+            'tenant_id' => $cabinet->id,
             'email' => 'kenza@pro.ma',
             'role' => 'assistant',
             'is_active' => true,
@@ -220,7 +220,7 @@ class TeamManagementTest extends TestCase
             $response->assertRedirect(route('team.index'));
         }
 
-        $this->assertEquals(4, User::where('cabinet_id', $this->clinicCabinet->id)->count());
+        $this->assertEquals(4, User::where('tenant_id', $this->clinicCabinet->id)->count());
     }
 
     /**

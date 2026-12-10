@@ -162,13 +162,13 @@ class DentiCareTest extends TestCase
         $this->actingAs($this->assistant);
         $responseAssistant = $this->delete(route('patients.destroy', $patient->id));
         $responseAssistant->assertForbidden();
-        $this->assertDatabaseHas('patients', ['id' => $patient->id]);
+        $this->assertDatabaseHas('patients', ['id' => $patient->id], 'tenant');
 
         // 2. Le dentiste supprime le patient -> Succès 302
         $this->actingAs($this->dentist);
         $responseDentist = $this->delete(route('patients.destroy', $patient->id));
         $responseDentist->assertRedirect(route('patients.index'));
-        $this->assertDatabaseMissing('patients', ['id' => $patient->id]);
+        $this->assertDatabaseMissing('patients', ['id' => $patient->id], 'tenant');
     }
 
     /**
@@ -215,7 +215,7 @@ class DentiCareTest extends TestCase
         $this->assertDatabaseHas('clinical_acts', [
             'id' => $act->id,
             'description' => 'Détartrage et surfaçage radiculaire',
-        ]);
+        ], 'tenant');
     }
 
     /**
@@ -436,8 +436,8 @@ class DentiCareTest extends TestCase
         ]);
 
         $response->assertSessionHas('success');
-        $this->assertDatabaseHas('patients', ['first_name' => 'Mehdi', 'cin' => 'BE998877']);
-        $this->assertDatabaseHas('patients', ['first_name' => 'Salma', 'cin' => 'BK554433']);
+        $this->assertDatabaseHas('patients', ['first_name' => 'Mehdi', 'cin' => 'BE998877'], 'tenant');
+        $this->assertDatabaseHas('patients', ['first_name' => 'Salma', 'cin' => 'BK554433'], 'tenant');
 
         // 2. Amener le cabinet à 49 patients
         $currentCount = Patient::count();
@@ -494,7 +494,7 @@ class DentiCareTest extends TestCase
             'act_type' => 'caries',
             'price' => 450.00,
             'status' => 'planned',
-        ]);
+        ], 'tenant');
 
         $patient->refresh();
         $this->assertArrayHasKey('16', $patient->teeth_status_map);
@@ -587,6 +587,7 @@ class DentiCareTest extends TestCase
     public function test_patient_document_upload_and_deletion(): void
     {
         \Illuminate\Support\Facades\Storage::fake('public');
+        \Illuminate\Support\Facades\Storage::fake('private');
 
         $this->actingAs($this->dentist);
 
@@ -616,7 +617,7 @@ class DentiCareTest extends TestCase
         // Suppression du document
         $deleteResponse = $this->delete(route('patient-documents.destroy', $document->id));
         $deleteResponse->assertSessionHas('success');
-        $this->assertDatabaseMissing('patient_documents', ['id' => $document->id]);
+        $this->assertDatabaseMissing('patient_documents', ['id' => $document->id], 'tenant');
     }
 
     /**
@@ -690,7 +691,7 @@ class DentiCareTest extends TestCase
             'last_name' => 'Benjelloun',
             'phone' => '06 99 88 77 66',
             'cin' => 'AB654321',
-        ]);
+        ], 'tenant');
 
         $createdPatient = Patient::where('first_name', 'Anas')->first();
 
@@ -701,7 +702,7 @@ class DentiCareTest extends TestCase
             'motif' => 'Urgence',
             'duration_minutes' => 45,
             'status' => 'scheduled',
-        ]);
+        ], 'tenant');
     }
 
     /**
@@ -987,7 +988,7 @@ class DentiCareTest extends TestCase
             'patient_id' => $patient->id,
             'dentist_id' => $this->dentist->id,
             'notes' => 'Protocole post-détartrage et assainissement parodontal.',
-        ]);
+        ], 'tenant');
 
         $prescription = Prescription::where('patient_id', $patient->id)->first();
         $this->assertCount(2, $prescription->items);

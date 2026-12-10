@@ -152,6 +152,18 @@ export default function PatientsShow({ auth, patient, medications = [] }) {
                             <span>Devis A4</span>
                         </a>
 
+                        {/* Imprimer Facture A4 */}
+                        <a
+                            href={route('pdf.invoice', patient.id)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 font-bold text-xs transition flex items-center gap-1.5 shadow-xs"
+                            title="Imprimer ou télécharger la facture d'honoraires format A4"
+                        >
+                            <span>🧾</span>
+                            <span>Facture A4</span>
+                        </a>
+
                         {/* Imprimer Feuille de Soins Mutuelle A4 (Soumis au Plan Pro / Clinic) */}
                         {auth.cabinet?.can_export_mutual_forms === false ? (
                             <button

@@ -98,7 +98,7 @@ class SubscriptionPlanTest extends TestCase
     }
 
     /**
-     * Test 3 : Le dentiste peut passer du plan Free vers le plan Pro (199 DH / mois).
+     * Test 3 : L'upgrade vers un plan payant ne s'applique plus directement : il crée une demande en attente.
      */
     public function test_dentist_can_upgrade_from_free_to_pro(): void
     {
@@ -107,31 +107,35 @@ class SubscriptionPlanTest extends TestCase
         ]);
 
         $response->assertRedirect();
-        $response->assertSessionHas('success');
+        $response->assertSessionHas('info');
 
         $this->cabinet->refresh();
-        $this->assertEquals('pro', $this->cabinet->plan);
-        $this->assertNotNull($this->cabinet->subscription_ends_at);
-        $this->assertTrue($this->cabinet->subscription_ends_at->isFuture());
+        $this->assertEquals('free', $this->cabinet->plan);
+        $this->assertEquals('pro', $this->cabinet->pending_plan);
+        $this->assertNotNull($this->cabinet->pending_plan_requested_at);
+        $this->assertNull($this->cabinet->subscription_ends_at);
     }
 
     /**
-     * Test 4 : Le dentiste peut passer du plan Pro vers le plan Clinic (499 DH / mois).
+     * Test 4 : Demande de passage vers Clinic crée aussi une demande en attente.
      */
     public function test_dentist_can_upgrade_to_clinic_plan(): void
     {
-        $this->cabinet->update(['plan' => 'pro']);
+        $this->cabinet->update([
+            'plan' => 'pro',
+            'subscription_ends_at' => now()->addMonth(),
+        ]);
 
         $response = $this->actingAs($this->dentist)->post(route('subscription.change'), [
             'plan' => 'clinic',
         ]);
 
         $response->assertRedirect();
-        $response->assertSessionHas('success');
+        $response->assertSessionHas('info');
 
         $this->cabinet->refresh();
-        $this->assertEquals('clinic', $this->cabinet->plan);
-        $this->assertNotNull($this->cabinet->subscription_ends_at);
+        $this->assertEquals('pro', $this->cabinet->plan);
+        $this->assertEquals('clinic', $this->cabinet->pending_plan);
     }
 
     /**
@@ -291,7 +295,7 @@ class SubscriptionPlanTest extends TestCase
     }
 
     /**
-     * Test 11 : Route de rétro-compatibilité cabinet.plan.update pointe aussi vers changeSubscription.
+     * Test 11 : Route de rétro-compatibilité cabinet.plan.update crée aussi une demande en attente.
      */
     public function test_legacy_upgrade_plan_route_still_works(): void
     {
@@ -301,6 +305,70 @@ class SubscriptionPlanTest extends TestCase
 
         $response->assertRedirect();
         $this->cabinet->refresh();
+        $this->assertEquals('free', $this->cabinet->plan);
+        $this->assertEquals('pro', $this->cabinet->pending_plan);
+    }
+
+    /**
+     * Test 12 : La commande artisan cabinet:activate-plan active réellement un plan payant.
+     */
+    public function test_artisan_command_activates_cabinet_plan(): void
+    {
+        $this->cabinet->update([
+            'pending_plan' => 'pro',
+            'pending_plan_requested_at' => now(),
+        ]);
+
+        $this->artisan('cabinet:activate-plan', [
+            'cabinet' => $this->cabinet->id,
+            'plan' => 'pro',
+            'months' => 2,
+        ])->assertSuccessful();
+
+        $this->cabinet->refresh();
         $this->assertEquals('pro', $this->cabinet->plan);
+        $this->assertNull($this->cabinet->pending_plan);
+        $this->assertNull($this->cabinet->pending_plan_requested_at);
+        $this->assertNotNull($this->cabinet->subscription_ends_at);
+        $this->assertTrue($this->cabinet->subscription_ends_at->isFuture());
+    }
+
+    /**
+     * Test 13 : effectivePlan bascule en free si la date d'abonnement est dépassée au-delà de 3 jours de grâce.
+     */
+    public function test_effective_plan_applies_3_days_grace_period(): void
+    {
+        // 1. Abonnement actif dans le futur
+        $this->cabinet->update([
+            'plan' => 'pro',
+            'subscription_ends_at' => now()->addDays(10),
+        ]);
+        $this->assertEquals('pro', $this->cabinet->effectivePlan());
+        $this->assertTrue($this->cabinet->isPro());
+
+        // 2. Abonnement expiré depuis 2 jours (dans la période de grâce de 3 jours)
+        $this->cabinet->update([
+            'subscription_ends_at' => now()->subDays(2),
+        ]);
+        $this->assertEquals('pro', $this->cabinet->effectivePlan());
+        $this->assertTrue($this->cabinet->isPro());
+
+        // 3. Abonnement expiré depuis 4 jours (hors période de grâce) -> retombe en free
+        $this->cabinet->update([
+            'subscription_ends_at' => now()->subDays(4),
+        ]);
+        $this->assertEquals('free', $this->cabinet->effectivePlan());
+        $this->assertTrue($this->cabinet->isFree());
+        $this->assertFalse($this->cabinet->isPro());
+    }
+
+    /**
+     * Test 14 : La route de simulation demo-limit renvoie 404 hors environnement local.
+     */
+    public function test_demo_limit_route_aborts_404_in_non_local_environment(): void
+    {
+        // En environnement non-local (testing/production), la route n'est pas enregistrée et renvoie 404
+        $response = $this->actingAs($this->dentist)->post('/cabinet/demo-limit');
+        $response->assertStatus(404);
     }
 }

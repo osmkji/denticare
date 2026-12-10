@@ -6,15 +6,12 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('chat_conversations', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('cabinet_id')->constrained('cabinets')->cascadeOnDelete();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->unsignedBigInteger('cabinet_id')->nullable()->index();
+            $table->unsignedBigInteger('user_id')->nullable()->index();
             $table->string('title')->nullable();
             $table->timestamps();
 
@@ -23,8 +20,8 @@ return new class extends Migration
 
         Schema::create('chat_messages', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('cabinet_id')->constrained('cabinets')->cascadeOnDelete();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->unsignedBigInteger('cabinet_id')->nullable()->index();
+            $table->unsignedBigInteger('user_id')->nullable()->index();
             $table->foreignId('conversation_id')->nullable()->constrained('chat_conversations')->cascadeOnDelete();
             $table->enum('role', ['user', 'assistant']);
             $table->text('content');
@@ -35,9 +32,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('chat_messages');

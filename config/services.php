@@ -34,6 +34,7 @@ return [
     'ai' => [
         'key' => env('AI_API_KEY'),
         'model' => env('AI_MODEL', 'gemini-3.8-flash'),
+        'send_patient_names' => env('AI_SEND_PATIENT_NAMES', false),
     ],
 
 ];

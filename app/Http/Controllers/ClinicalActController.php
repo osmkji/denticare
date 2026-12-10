@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -22,8 +23,15 @@ class ClinicalActController extends Controller
             ->orderBy('performed_at', 'desc')
             ->paginate(20);
 
+        if (! $request->user()->canViewClinicalNotes()) {
+            $acts->getCollection()->each(function ($act) {
+                $act->notes = null;
+                $act->makeHidden('notes');
+            });
+        }
+
         $patients = Patient::select('id', 'first_name', 'last_name')->orderBy('last_name')->get();
-        $dentists = User::where('cabinet_id', $request->user()->cabinet_id)
+        $dentists = User::where('tenant_id', $request->user()->tenant_id)
             ->where('role', 'dentist')
             ->get(['id', 'name']);
 
@@ -42,8 +50,14 @@ class ClinicalActController extends Controller
         Gate::authorize('create', ClinicalAct::class);
 
         $validated = $request->validate([
-            'patient_id' => 'required|exists:patients,id',
-            'dentist_id' => 'nullable|exists:users,id',
+            'patient_id' => [
+                'required',
+                Rule::exists(Patient::class, 'id')->where('cabinet_id', $request->user()->tenant_id),
+            ],
+            'dentist_id' => [
+                'nullable',
+                Rule::exists(User::class, 'id')->where('tenant_id', $request->user()->tenant_id),
+            ],
             'code' => 'nullable|string|max:20',
             'description' => 'required|string|max:255',
             'tooth_number' => 'nullable|string|max:50',

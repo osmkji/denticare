@@ -6,16 +6,13 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('dental_acts', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('cabinet_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('patient_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('dentist_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->unsignedBigInteger('cabinet_id')->nullable()->index();
+            $table->foreignId('patient_id')->constrained('patients')->cascadeOnDelete();
+            $table->unsignedBigInteger('dentist_id')->nullable()->index();
             $table->string('tooth_number', 5)->nullable();
             $table->enum('act_type', [
                 'healthy',
@@ -40,12 +37,8 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('dental_acts');
     }
 };
-

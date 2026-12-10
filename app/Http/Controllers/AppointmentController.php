@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -50,7 +51,7 @@ class AppointmentController extends Controller
             ->orderBy('first_name')
             ->get();
 
-        $dentists = User::where('cabinet_id', $request->user()->cabinet_id)
+        $dentists = User::where('tenant_id', $request->user()->tenant_id)
             ->where('role', 'dentist')
             ->get(['id', 'name']);
 
@@ -116,13 +117,19 @@ class AppointmentController extends Controller
             $patientId = $newPatient->id;
         } else {
             $validatedPatient = $request->validate([
-                'patient_id' => 'required|exists:patients,id',
+                'patient_id' => [
+                    'required',
+                    Rule::exists(Patient::class, 'id')->where('cabinet_id', $request->user()->tenant_id),
+                ],
             ]);
             $patientId = $validatedPatient['patient_id'];
         }
 
         $validated = $request->validate([
-            'dentist_id' => 'nullable|exists:users,id',
+            'dentist_id' => [
+                'nullable',
+                Rule::exists(User::class, 'id')->where('tenant_id', $request->user()->tenant_id),
+            ],
             'motif' => 'nullable|string|max:255',
             'reason' => 'nullable|string|max:255',
             'scheduled_at' => 'required|date',

@@ -6,16 +6,13 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('appointments', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('cabinet_id')->constrained('cabinets')->cascadeOnDelete();
+            $table->unsignedBigInteger('cabinet_id')->nullable()->index();
             $table->foreignId('patient_id')->constrained('patients')->cascadeOnDelete();
-            $table->foreignId('dentist_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->unsignedBigInteger('dentist_id')->nullable()->index();
             $table->dateTime('scheduled_at');
             $table->integer('duration_minutes')->default(30);
             $table->string('motif');
@@ -29,9 +26,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('appointments');

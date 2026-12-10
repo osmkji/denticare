@@ -11,6 +11,8 @@ class ClinicalAct extends Model
 {
     use HasFactory, BelongsToCabinet;
 
+    protected $connection = 'tenant';
+
     protected $fillable = [
         'cabinet_id',
         'patient_id',
@@ -42,6 +44,21 @@ class ClinicalAct extends Model
     public function isValidated(): bool
     {
         return $this->status === 'validated';
+    }
+
+    /**
+     * Sérialisation sécurisée : masque les notes cliniques de l'acte si non autorisé.
+     */
+    public function toArray(): array
+    {
+        $array = parent::toArray();
+        $user = auth()->user();
+
+        if ($user && ! $user->canViewClinicalNotes()) {
+            unset($array['notes']);
+        }
+
+        return $array;
     }
 }
 

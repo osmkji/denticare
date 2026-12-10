@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\Cabinet;
+use App\Models\Tenant;
 use App\Models\User;
+use App\Services\TenantDatabaseManager;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,10 +27,11 @@ class RegisteredUserController extends Controller
 
     /**
      * Handle an incoming registration request.
+     * Crée le tenant central, provisionne sa base dédiée + migrations métier + médicaments marocains.
      *
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, TenantDatabaseManager $tenantManager): RedirectResponse
     {
         $request->validate([
             'name' => 'required|string|max:255',
@@ -42,23 +44,30 @@ class RegisteredUserController extends Controller
         ]);
 
         $cabinetName = $request->filled('cabinet_name') ? $request->cabinet_name : 'Cabinet ' . $request->name;
+        $locale = in_array($request->session()->get('locale'), ['fr', 'ar', 'en'], true)
+            ? $request->session()->get('locale')
+            : 'fr';
 
-        // Création du cabinet pour le nouveau souscripteur (Forfait Free par défaut)
-        $cabinet = Cabinet::create([
+        // Création du tenant central : déclenche automatiquement la création de sa base isolée,
+        // l'exécution des migrations métier et le seeding des médicaments marocains.
+        $tenant = Tenant::create([
             'name' => $cabinetName,
-            'city' => $request->city ?? 'Paris',
+            'city' => $request->city ?? 'Casablanca',
             'phone' => $request->phone,
             'plan' => 'free',
         ]);
 
         $user = User::create([
-            'cabinet_id' => $cabinet->id,
+            'tenant_id' => $tenant->id,
             'name' => $request->name,
             'email' => $request->email,
             'role' => $request->role ?? 'dentist',
             'phone' => $request->phone,
+            'locale' => $locale,
             'password' => Hash::make($request->password),
         ]);
+
+        $tenantManager->switchToTenant($tenant);
 
         event(new Registered($user));
 

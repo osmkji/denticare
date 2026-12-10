@@ -6,125 +6,61 @@
     <style>
         @page {
             size: a5 landscape;
-            margin: 12mm 15mm 15mm 15mm;
+            margin: 10mm 14mm 14mm 14mm;
         }
         body {
-            font-family: 'DejaVu Sans', 'Helvetica Neue', Arial, sans-serif;
-            color: #0f172a;
-            font-size: 11px;
-            line-height: 1.45;
-            margin: 0;
-            padding: 0;
-        }
-        .header {
-            border-bottom: 2px solid #0f4c5c;
-            padding-bottom: 10px;
-            margin-bottom: 15px;
-        }
-        .cabinet-name {
-            font-size: 15px;
-            font-weight: bold;
-            color: #0f4c5c;
-            text-transform: uppercase;
-        }
-        .cabinet-sub {
-            font-size: 9px;
-            color: #64748b;
-        }
-        .receipt-badge {
-            float: right;
-            text-align: right;
-        }
-        .receipt-title {
-            font-size: 14px;
-            font-weight: bold;
-            color: #0f4c5c;
-            text-transform: uppercase;
-        }
-        .receipt-number {
-            font-size: 10px;
-            font-mono;
-            color: #2a9d8f;
-            font-weight: bold;
-        }
-        .clear {
-            clear: both;
-        }
-        .content-card {
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 12px 16px;
-            margin-bottom: 15px;
+            font-size: 10.5px;
+            line-height: 1.4;
         }
         .table-info {
             width: 100%;
+            border-collapse: collapse;
         }
         .table-info td {
-            padding: 4px 0;
-            font-size: 11px;
+            padding: 3px 0;
+            font-size: 10.5px;
         }
         .label {
             color: #64748b;
-            width: 35%;
+            width: 34%;
         }
         .value {
             font-weight: bold;
             color: #0f172a;
         }
         .highlight-amount {
-            background-color: #ecfdf5;
-            border: 1.5px solid #10b981;
+            background-color: {{ $branding['secondarySoftBg'] }};
+            border: 1.5px solid {{ $branding['secondaryColor'] }};
             border-radius: 8px;
-            padding: 8px 14px;
-            margin-top: 10px;
+            padding: 7px 14px;
+            margin-top: 8px;
             text-align: center;
         }
         .amount-num {
-            font-size: 18px;
+            font-size: 17px;
             font-weight: bold;
-            color: #047857;
-            font-family: monospace;
+            color: {{ $branding['brandColor'] }};
+            font-family: 'DejaVu Sans Mono', monospace;
         }
         .balance-box {
-            margin-top: 10px;
-            font-size: 10px;
+            margin-top: 8px;
+            font-size: 9.5px;
             color: #475569;
             text-align: right;
         }
-        .footer {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            text-align: center;
-            font-size: 8px;
-            color: #94a3b8;
-            border-top: 1px solid #e2e8f0;
-            padding-top: 4px;
-        }
     </style>
+    @include('pdf.partials.branding-css', ['branding' => $branding, 'compact' => true])
 </head>
 <body>
-    <div class="header">
-        <div class="receipt-badge">
-            <div class="receipt-title">REÇU DE RÈGLEMENT</div>
-            <div class="receipt-number">N° REC-{{ str_pad($payment->id, 5, '0', STR_PAD_LEFT) }}</div>
-            <div style="font-size: 9px; color: #64748b; margin-top: 2px;">
-                Date : {{ \Carbon\Carbon::parse($payment->paid_at)->format('d/m/Y à H:i') }}
-            </div>
-        </div>
-        <div>
-            <div class="cabinet-name">{{ $cabinet->name ?? 'Cabinet Dentaire DentiCare' }}</div>
-            <div class="cabinet-sub">
-                {{ $cabinet->address ?? '15 Avenue des Champs-Élysées' }}, {{ $cabinet->city ?? 'Paris' }}<br>
-                Téléphone : {{ $cabinet->phone ?? '05 22 00 11 22' }}
-            </div>
-        </div>
-        <div class="clear"></div>
-    </div>
+    @include('pdf.partials.letterhead', [
+        'branding' => $branding,
+        'showInpe' => false,
+        'showIce' => true,
+        'docDateLabel' => 'REÇU N° REC-' . str_pad($payment->id, 5, '0', STR_PAD_LEFT),
+        'rightExtra' => 'Date : ' . \Carbon\Carbon::parse($payment->paid_at)->format('d/m/Y à H:i'),
+    ])
 
-    <div class="content-card">
+    <div class="patient-box">
         <table class="table-info">
             <tr>
                 <td class="label">Reçu de M./Mme :</td>
@@ -133,7 +69,7 @@
             @if($patient->cin)
             <tr>
                 <td class="label">CIN Patient :</td>
-                <td class="value" style="font-family: monospace;">{{ $patient->cin }}</td>
+                <td class="value font-mono">{{ $patient->cin }}</td>
             </tr>
             @endif
             <tr>
@@ -164,7 +100,7 @@
         </table>
 
         <div class="highlight-amount">
-            <span style="font-size: 10px; color: #047857; font-weight: bold; text-transform: uppercase;">Montant Encaissé (TTC) :</span>
+            <span style="font-size: 9.5px; color: {{ $branding['secondaryColor'] }}; font-weight: bold; text-transform: uppercase;">Montant Encaissé (TTC) :</span>
             <div class="amount-num">{{ number_format($payment->amount, 2, ',', ' ') }} DH</div>
         </div>
 
@@ -174,20 +110,22 @@
         </div>
     </div>
 
-    <table style="width: 100%; margin-top: 10px;">
+    <table style="width: 100%; margin-top: 6px; border-collapse: collapse;">
         <tr>
-            <td style="font-size: 8.5px; color: #64748b; font-style: italic;">
+            <td style="font-size: 8.5px; color: #64748b; font-style: italic; vertical-align: bottom;">
                 Ce reçu atteste du bon encaissement de la somme susmentionnée.<br>Conservez ce justificatif pour vos démarches mutuelle ou assurance.
             </td>
-            <td style="text-align: right; width: 140px;">
-                <div style="font-size: 8.5px; color: #64748b; font-weight: bold; text-transform: uppercase;">Cachet du Cabinet</div>
-                <div style="height: 40px; border-bottom: 1px dashed #cbd5e1;"></div>
+            <td style="text-align: center; width: 155px; vertical-align: bottom;">
+                <div style="min-height: 38px; border-bottom: 1px dashed #cbd5e1; margin-bottom: 3px;">
+                    @if(!empty($branding['stampDataUri']))
+                        <img src="{{ $branding['stampDataUri'] }}" alt="Cachet" style="max-height: 36px; max-width: 120px; margin: 0 auto; display: block;">
+                    @endif
+                </div>
+                <div style="font-size: 8px; color: #64748b; font-weight: bold; text-transform: uppercase;">Cachet du Cabinet</div>
             </td>
         </tr>
     </table>
 
-    <div class="footer">
-        Généré par DentiCare — Logiciel de Gestion pour Cabinets Dentaires
-    </div>
+    @include('pdf.partials.footer', ['branding' => $branding])
 </body>
 </html>

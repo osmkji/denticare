@@ -6,31 +6,28 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('medications', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('cabinet_id')->nullable()->constrained('cabinets')->cascadeOnDelete();
+            $table->unsignedBigInteger('cabinet_id')->nullable()->index();
             $table->string('name');
             $table->string('dosage')->nullable();
-            $table->string('form')->nullable(); // Comprimé, Gélule, Solution, Bain de bouche
-            $table->string('default_posology'); // Ex: 1 comprimé matin et soir
-            $table->string('duration')->nullable(); // Ex: 6 jours
-            $table->string('instructions')->nullable(); // Ex: Au milieu des repas
-            $table->string('category')->default('Général'); // Antibiotique, Antalgique, Anti-inflammatoire, Bain de bouche
+            $table->string('form')->nullable();
+            $table->string('default_posology');
+            $table->string('duration')->nullable();
+            $table->string('instructions')->nullable();
+            $table->string('category')->default('Général');
             $table->timestamps();
         });
 
         Schema::create('prescriptions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('cabinet_id')->constrained('cabinets')->cascadeOnDelete();
+            $table->unsignedBigInteger('cabinet_id')->nullable()->index();
             $table->foreignId('patient_id')->constrained('patients')->cascadeOnDelete();
-            $table->foreignId('dentist_id')->constrained('users')->cascadeOnDelete();
+            $table->unsignedBigInteger('dentist_id')->nullable()->index();
             $table->date('prescribed_at');
-            $table->json('items'); // Tableau des médicaments avec posologies
+            $table->json('items');
             $table->text('notes')->nullable();
             $table->timestamps();
 
@@ -38,13 +35,9 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('prescriptions');
         Schema::dropIfExists('medications');
     }
 };
-

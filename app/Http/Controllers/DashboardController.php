@@ -147,7 +147,7 @@ class DashboardController extends Controller
 
         // Liste rapide des patients et praticiens pour les modales "+ Nouveau Patient" et "+ Nouveau RDV"
         $patientsList = Patient::select('id', 'first_name', 'last_name', 'phone')->orderBy('last_name')->get();
-        $dentistsList = User::where('cabinet_id', $user->cabinet_id)->where('role', 'dentist')->get(['id', 'name']);
+        $dentistsList = User::where('tenant_id', $user->tenant_id)->where('role', 'dentist')->get(['id', 'name']);
 
         return Inertia::render('Dashboard', [
             'kpis' => $kpis,

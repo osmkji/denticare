@@ -12,6 +12,8 @@ class PatientDocument extends Model
 {
     use HasFactory, BelongsToCabinet;
 
+    protected $connection = 'tenant';
+
     protected $fillable = [
         'cabinet_id',
         'patient_id',
@@ -21,6 +23,7 @@ class PatientDocument extends Model
     ];
 
     protected $appends = [
+        'url',
         'file_url',
         'is_image',
     ];
@@ -30,9 +33,14 @@ class PatientDocument extends Model
         return $this->belongsTo(Patient::class);
     }
 
+    public function getUrlAttribute(): string
+    {
+        return route('patient-documents.download', $this->id);
+    }
+
     public function getFileUrlAttribute(): string
     {
-        return Storage::url($this->file_path);
+        return route('patient-documents.download', $this->id);
     }
 
     public function getIsImageAttribute(): bool

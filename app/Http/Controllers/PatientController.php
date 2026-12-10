@@ -116,22 +116,41 @@ class PatientController extends Controller
     /**
      * Fiche administrative et médicale détaillée du patient.
      */
-    public function show(Patient $patient): Response
+    public function show(Request $request, Patient $patient): Response
     {
         Gate::authorize('view', $patient);
 
-        $patient->load([
+        $user = $request->user();
+        $canViewClinical = $user->canViewClinicalNotes() && Gate::allows('viewAny', \App\Models\DentalAct::class);
+
+        $relations = [
             'appointments.dentist',
             'clinicalActs.dentist',
-            'dentalActs.dentist',
             'documents',
             'payments.recordedBy',
-            'prescriptions.dentist',
-        ]);
+        ];
 
-        $medications = \App\Models\Medication::where('cabinet_id', auth()->user()->cabinet_id)
-            ->orWhereNull('cabinet_id')
-            ->orderBy('category')
+        if ($canViewClinical) {
+            $relations[] = 'dentalActs.dentist';
+            $relations[] = 'prescriptions.dentist';
+        }
+
+        $patient->load($relations);
+
+        if (! $canViewClinical) {
+            $patient->setRelation('dentalActs', collect([]));
+            $patient->setRelation('prescriptions', collect([]));
+            if ($patient->relationLoaded('clinicalActs')) {
+                $patient->clinicalActs->each(function ($act) {
+                    $act->notes = null;
+                    $act->makeHidden('notes');
+                });
+            }
+            $patient->medical_history = null;
+            $patient->makeHidden('medical_history');
+        }
+
+        $medications = \App\Models\Medication::orderBy('category')
             ->orderBy('name')
             ->get();
 
@@ -162,6 +181,10 @@ class PatientController extends Controller
             'email' => 'nullable|email|max:255',
             'notes' => 'nullable|string',
         ]);
+
+        if (! $request->user()->canViewClinicalNotes()) {
+            unset($validated['medical_history']);
+        }
 
         $patient->update($validated);
 

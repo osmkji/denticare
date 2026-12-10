@@ -30,7 +30,7 @@ class TeamMemberController extends Controller
 
         $cabinet = $request->user()->cabinet;
 
-        $members = User::where('cabinet_id', $cabinet->id)
+        $members = User::where('tenant_id', $cabinet->id)
             ->orderByRaw("CASE WHEN role = 'dentist' THEN 0 ELSE 1 END")
             ->orderBy('name')
             ->get()
@@ -104,7 +104,7 @@ class TeamMemberController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class, 'email')],
             'password' => ['required', 'string', Password::defaults()],
             'phone' => ['nullable', 'string', 'max:50'],
             'permissions' => ['nullable', 'array'],
@@ -139,7 +139,7 @@ class TeamMemberController extends Controller
         $cabinet = $request->user()->cabinet;
 
         // Sécurité multi-tenant : vérifier que l'utilisateur appartient au même cabinet
-        abort_if($user->cabinet_id !== $cabinet->id, 403, 'Action non autorisée sur cet utilisateur.');
+        abort_if((int) $user->tenant_id !== (int) $cabinet->id, 403, 'Action non autorisée sur cet utilisateur.');
 
         // Seuls les comptes assistants peuvent avoir leurs permissions ou statut modifiés ici
         abort_if($user->isDentist(), 403, 'Le compte du dentiste titulaire ne peut pas être modifié depuis cette interface.');
@@ -181,7 +181,7 @@ class TeamMemberController extends Controller
         $cabinet = $request->user()->cabinet;
 
         // Sécurité multi-tenant : vérifier l'appartenance au cabinet
-        abort_if($user->cabinet_id !== $cabinet->id, 403, 'Action non autorisée sur cet utilisateur.');
+        abort_if((int) $user->tenant_id !== (int) $cabinet->id, 403, 'Action non autorisée sur cet utilisateur.');
 
         // Interdiction de supprimer le dentiste titulaire
         abort_if($user->isDentist(), 403, 'Le praticien titulaire ne peut pas être supprimé.');

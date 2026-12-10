@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Services\TenantDatabaseManager;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,12 +13,17 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    protected $connection = 'central';
+
+    protected $table = 'users';
+
     /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
      */
     protected $fillable = [
+        'tenant_id',
         'cabinet_id',
         'name',
         'email',
@@ -27,6 +32,7 @@ class User extends Authenticatable
         'is_active',
         'permissions',
         'phone',
+        'locale',
     ];
 
     /**
@@ -36,6 +42,7 @@ class User extends Authenticatable
      */
     protected $attributes = [
         'is_active' => true,
+        'locale' => 'fr',
     ];
 
     /**
@@ -47,6 +54,13 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function () {
+            TenantDatabaseManager::ensureTestingCentralPdoSynced();
+        });
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -64,11 +78,35 @@ class User extends Authenticatable
     }
 
     /**
-     * Cabinet auquel l'utilisateur est rattaché.
+     * Tenant (cabinet dentaire) auquel l'utilisateur est rattaché.
+     */
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class, 'tenant_id');
+    }
+
+    /**
+     * Alias rétro-compatible vers le cabinet du praticien.
      */
     public function cabinet(): BelongsTo
     {
-        return $this->belongsTo(Cabinet::class);
+        return $this->belongsTo(Cabinet::class, 'tenant_id');
+    }
+
+    /**
+     * Compatibilité ascendante : lecture de cabinet_id mappée vers tenant_id.
+     */
+    public function getCabinetIdAttribute(): ?int
+    {
+        return $this->tenant_id !== null ? (int) $this->tenant_id : null;
+    }
+
+    /**
+     * Compatibilité ascendante : écriture de cabinet_id redirigée vers tenant_id.
+     */
+    public function setCabinetIdAttribute(mixed $value): void
+    {
+        $this->attributes['tenant_id'] = $value;
     }
 
     /**
@@ -112,9 +150,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Droits par défaut attribués à une assistante dentaire.
-     *
-     * @return array<string, bool>
+     * Permissions par défaut d'une assistante nouvellement créée.
      */
     public static function defaultAssistantPermissions(): array
     {
@@ -130,11 +166,11 @@ class User extends Authenticatable
     }
 
     /**
-     * Vérifie si l'utilisateur possède une permission granulaire.
+     * Vérifie si l'utilisateur dispose d'une permission granulaire donnée.
+     * Le chirurgien-dentiste titulaire dispose toujours de tous les droits.
      */
     public function hasPermission(string $permission): bool
     {
-        // Le praticien / dentiste titulaire a tous les droits
         if ($this->isDentist()) {
             return true;
         }
@@ -143,80 +179,58 @@ class User extends Authenticatable
             return false;
         }
 
-        $perms = $this->permissions ?? self::defaultAssistantPermissions();
+        $permissions = $this->permissions ?? self::defaultAssistantPermissions();
 
-        return (bool) ($perms[$permission] ?? false);
+        return (bool) ($permissions[$permission] ?? false);
     }
 
-    /**
-     * RBAC : Seul le dentiste peut supprimer un patient.
-     */
     public function canDeletePatient(): bool
     {
         return $this->isDentist();
     }
 
-    /**
-     * RBAC : Seul le dentiste peut modifier un acte clinique déjà validé.
-     */
     public function canModifyValidatedAct(): bool
     {
         return $this->isDentist();
     }
 
-    /**
-     * RBAC : Seul le dentiste ou une assistante avec permission dédiée peut voir le CA global.
-     */
     public function canViewGlobalRevenue(): bool
     {
         return $this->hasPermission('view_global_revenue');
     }
 
-    /**
-     * RBAC : Consultation du journal de caisse du jour.
-     */
     public function canViewDailyCash(): bool
     {
         return $this->hasPermission('view_daily_cash');
     }
 
-    /**
-     * RBAC : Prise et modification de rendez-vous.
-     */
     public function canManageAppointments(): bool
     {
         return $this->hasPermission('manage_appointments');
     }
 
-    /**
-     * RBAC : Gestion administrative des patients.
-     */
     public function canManagePatients(): bool
     {
         return $this->hasPermission('manage_patients');
     }
 
-    /**
-     * RBAC : Gestion du flux de la salle d'attente.
-     */
     public function canManageWaitingRoom(): bool
     {
         return $this->hasPermission('manage_waiting_room');
     }
 
-    /**
-     * RBAC : Enregistrement des règlements et encaissements.
-     */
     public function canRecordPayments(): bool
     {
         return $this->hasPermission('record_payments');
     }
 
-    /**
-     * RBAC : Consultation en lecture seule de l'odontogramme / notes cliniques.
-     */
     public function canViewClinicalNotes(): bool
     {
         return $this->hasPermission('view_clinical_notes');
+    }
+
+    public function canViewAllConversations(): bool
+    {
+        return $this->isDentist() || $this->hasPermission('view_all_conversations');
     }
 }

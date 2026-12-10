@@ -13,10 +13,31 @@ use Illuminate\Support\Facades\Storage;
 class PatientDocumentController extends Controller
 {
     /**
+     * Télécharge ou affiche en streaming un document protégé avec vérification des droits.
+     */
+    public function download(PatientDocument $document)
+    {
+        Gate::authorize('view', $document);
+
+        $disk = 'private';
+        if (!Storage::disk('private')->exists($document->file_path)) {
+            if (Storage::disk('public')->exists($document->file_path)) {
+                $disk = 'public';
+            } else {
+                abort(404, 'Document introuvable.');
+            }
+        }
+
+        return Storage::disk($disk)->response($document->file_path);
+    }
+
+    /**
      * Enregistre un document clinique (radio, photo, compte-rendu) pour le patient.
      */
     public function store(Request $request, Patient $patient): RedirectResponse|JsonResponse
     {
+        Gate::authorize('create', PatientDocument::class);
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'type' => 'required|in:xray,photo,other',
@@ -24,7 +45,18 @@ class PatientDocumentController extends Controller
         ]);
 
         $file = $request->file('file');
-        $path = $file->store("patients/{$patient->id}/documents", 'public');
+        $allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+        if (!in_array($file->getMimeType(), $allowedMimes, true)) {
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'message' => 'Type de fichier non autorisé. Types acceptés : JPG, PNG, WEBP, PDF.',
+                    'errors' => ['file' => ['Type de fichier non autorisé. Types acceptés : JPG, PNG, WEBP, PDF.']]
+                ], 422);
+            }
+            return back()->withErrors(['file' => 'Type de fichier non autorisé. Types acceptés : JPG, PNG, WEBP, PDF.']);
+        }
+
+        $path = $file->store("patients/{$patient->id}/documents", 'private');
 
         $document = PatientDocument::create([
             'cabinet_id' => $request->user()->cabinet_id,
@@ -52,8 +84,12 @@ class PatientDocumentController extends Controller
     {
         Gate::authorize('delete', $document);
 
-        if ($document->file_path && Storage::disk('public')->exists($document->file_path)) {
-            Storage::disk('public')->delete($document->file_path);
+        if ($document->file_path) {
+            if (Storage::disk('private')->exists($document->file_path)) {
+                Storage::disk('private')->delete($document->file_path);
+            } elseif (Storage::disk('public')->exists($document->file_path)) {
+                Storage::disk('public')->delete($document->file_path);
+            }
         }
 
         $title = $document->title;

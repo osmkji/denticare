@@ -12,7 +12,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(
+            \App\Services\PaymentGateway::class,
+            \App\Services\ManualPaymentGateway::class
+        );
     }
 
     /**

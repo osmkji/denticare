@@ -11,6 +11,8 @@ class ChatMessage extends Model
 {
     use HasFactory, BelongsToCabinet;
 
+    protected $connection = 'tenant';
+
     protected $fillable = [
         'cabinet_id',
         'user_id',

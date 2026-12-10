@@ -16,9 +16,7 @@ class PrescriptionController extends Controller
      */
     public function medications(Request $request): JsonResponse
     {
-        $meds = Medication::where('cabinet_id', $request->user()->cabinet_id)
-            ->orWhereNull('cabinet_id')
-            ->orderBy('category')
+        $meds = Medication::orderBy('category')
             ->orderBy('name')
             ->get();
 

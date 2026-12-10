@@ -52,10 +52,12 @@ class AiAssistantController extends Controller
             ]);
         }
 
-        $conversation = ChatConversation::where('cabinet_id', $cabinet->id)
-            ->where('user_id', $user->id)
-            ->latest()
-            ->first();
+        $query = ChatConversation::where('cabinet_id', $cabinet->id);
+        if (! $user->canViewAllConversations()) {
+            $query->where('user_id', $user->id);
+        }
+
+        $conversation = $query->latest()->first();
 
         $messages = [];
         if ($conversation) {
@@ -117,8 +119,11 @@ class AiAssistantController extends Controller
             // 3. Récupération ou Création de la Conversation
             $conversation = null;
             if (! empty($validated['conversation_id'])) {
-                $conversation = ChatConversation::where('cabinet_id', $cabinet->id)
-                    ->find($validated['conversation_id']);
+                $convQuery = ChatConversation::where('cabinet_id', $cabinet->id);
+                if (! $user->canViewAllConversations()) {
+                    $convQuery->where('user_id', $user->id);
+                }
+                $conversation = $convQuery->find($validated['conversation_id']);
             }
 
             if (! $conversation) {
@@ -242,10 +247,13 @@ class AiAssistantController extends Controller
 
             // Boucle de résilience avec basculement automatique sur les modèles de secours
             foreach ($candidateModels as $currentModel) {
-                $endpointUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$currentModel}:generateContent?key={$apiKey}";
+                $endpointUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$currentModel}:generateContent";
 
                 try {
                     $response = Http::timeout(20)
+                        ->withHeaders([
+                            'x-goog-api-key' => $apiKey,
+                        ])
                         ->retry(2, 500, function ($exception) {
                             return $exception instanceof \Illuminate\Http\Client\RequestException 
                                 && in_array($exception->response?->status(), [429, 503]);
@@ -271,24 +279,22 @@ class AiAssistantController extends Controller
                     }
 
                     $lastStatus = $status;
-                    $lastErrorMsg = $response->json('error.message') ?? $response->body() ?? 'Erreur inconnue';
+                    $lastErrorMsg = $response->json('error.message') ?? 'Erreur inconnue';
 
                     // Si erreur 503 (High Demand) ou 429 (Rate Limit), basculer silencieusement sur le modèle suivant
                     if (in_array($status, [429, 503])) {
-                        Log::warning("Modèle Google Gemini {$currentModel} saturé/limité ({$status}). Basculement automatique vers le modèle de secours suivant...", [
+                        Log::warning("Modèle Google Gemini saturé/limité ({$status}). Basculement automatique...", [
                             'model' => $currentModel,
                             'status' => $status,
-                            'error' => $lastErrorMsg,
                         ]);
                         continue;
                     }
 
                     // Autre erreur bloquante (ex: 400 Invalid Argument, clé invalide)
                     $allModelsSaturated = false;
-                    Log::error("Google Gemini API error ({$status}) avec le modèle {$currentModel}: {$lastErrorMsg}", [
+                    Log::error("Google Gemini API error ({$status})", [
                         'status' => $status,
                         'model' => $currentModel,
-                        'response' => $response->json(),
                     ]);
                     break;
                 } catch (\Throwable $e) {
@@ -375,6 +381,7 @@ class AiAssistantController extends Controller
 
     /**
      * Construit le contexte dynamique du cabinet pour la journée en cours.
+     * Prépare les versions réelles (usage interne) et anonymisées (envoi API externe).
      */
     protected function buildDailyContext($cabinet, $user): array
     {
@@ -392,13 +399,39 @@ class AiAssistantController extends Controller
         $waitingPatients = $appointments->where('status', 'waiting');
         $inChairPatient = $appointments->where('status', 'in_chair')->first();
 
-        // 2. Détail de la salle d'attente avec durée d'attente
-        $waitingList = [];
+        // Anonymisation des patients (pseudonymes Patient 1, Patient 2...)
+        // Aucun numéro de téléphone, CIN ni adresse n'est jamais transmis à l'API IA externe.
+        $patientPseudonyms = [];
+        $waitingListReal = [];
+        $waitingListAnonymized = [];
+
         foreach ($waitingPatients as $app) {
-            $patientName = $app->patient ? "{$app->patient->first_name} {$app->patient->last_name}" : 'Patient';
+            $patient = $app->patient;
+            $realName = $patient ? "{$patient->first_name} {$patient->last_name}" : 'Patient';
+
+            if (! $patient) {
+                $alias = 'Patient';
+            } elseif (! isset($patientPseudonyms[$patient->id])) {
+                $patientPseudonyms[$patient->id] = 'Patient ' . (count($patientPseudonyms) + 1);
+                $alias = $patientPseudonyms[$patient->id];
+            } else {
+                $alias = $patientPseudonyms[$patient->id];
+            }
+
             $waitMinutes = $app->arrived_at ? Carbon::parse($app->arrived_at)->diffInMinutes(now()) : 0;
-            $waitingList[] = "{$patientName} (motif: {$app->motif}, attend depuis {$waitMinutes} min)";
+            $waitingListReal[] = "{$realName} (motif: {$app->motif}, attend depuis {$waitMinutes} min)";
+            $waitingListAnonymized[] = "{$alias} (motif: {$app->motif}, attend depuis {$waitMinutes} min)";
         }
+
+        $inChairReal = $inChairPatient
+            ? ($inChairPatient->patient ? "{$inChairPatient->patient->first_name} {$inChairPatient->patient->last_name}" : 'Patient') . " ({$inChairPatient->motif})"
+            : null;
+
+        $inChairAnonymized = $inChairPatient
+            ? ($inChairPatient->patient
+                ? ($patientPseudonyms[$inChairPatient->patient->id] ?? 'Patient 1')
+                : 'Patient') . " ({$inChairPatient->motif})"
+            : null;
 
         // 3. Calcul des créneaux libres aujourd'hui (de 08:30 à 19:00, créneaux de 30 min)
         $freeSlots = [];
@@ -437,10 +470,12 @@ class AiAssistantController extends Controller
             'scheduled_count' => $scheduledCount,
             'treated_count' => $treatedCount,
             'waiting_count' => $waitingPatients->count(),
-            'waiting_list' => $waitingList,
-            'in_chair' => $inChairPatient
-                ? ($inChairPatient->patient ? "{$inChairPatient->patient->first_name} {$inChairPatient->patient->last_name}" : 'Patient') . " ({$inChairPatient->motif})"
-                : null,
+            'waiting_list' => $waitingListReal,
+            'waiting_list_real' => $waitingListReal,
+            'waiting_list_anonymized' => $waitingListAnonymized,
+            'in_chair' => $inChairReal,
+            'in_chair_real' => $inChairReal,
+            'in_chair_anonymized' => $inChairAnonymized,
             'free_slots' => $freeSlots,
             'revenue_today_dh' => $revenueToday,
         ];
@@ -448,18 +483,29 @@ class AiAssistantController extends Controller
 
     /**
      * Construit le System Prompt professionnel multilingue.
+     * Anonymise le contexte envoyé à Google (pseudonymes 'Patient 1', etc., aucun téléphone/CIN).
      */
     protected function buildSystemPrompt(array $context): string
     {
+        $sendPatientNames = (bool) config('services.ai.send_patient_names', false);
+
+        $waitingSource = $sendPatientNames
+            ? ($context['waiting_list_real'] ?? $context['waiting_list'] ?? [])
+            : ($context['waiting_list_anonymized'] ?? []);
+
+        $inChairSource = $sendPatientNames
+            ? ($context['in_chair_real'] ?? $context['in_chair'] ?? null)
+            : ($context['in_chair_anonymized'] ?? null);
+
         $freeSlotsText = ! empty($context['free_slots'])
             ? implode(', ', array_slice($context['free_slots'], 0, 10))
             : 'Aucun créneau libre (planning complet)';
 
-        $waitingListText = ! empty($context['waiting_list'])
-            ? implode('; ', $context['waiting_list'])
+        $waitingListText = ! empty($waitingSource)
+            ? implode('; ', $waitingSource)
             : 'Aucun patient actuellement en salle d\'attente';
 
-        $inChairText = $context['in_chair'] ?? 'Aucun patient actuellement au fauteuil';
+        $inChairText = $inChairSource ?? 'Aucun patient actuellement au fauteuil';
 
         return <<<PROMPT
 Tu es "DentiCare Assistant", l'assistant IA officiel du logiciel dentaire SaaS DentiCare au Maroc.
