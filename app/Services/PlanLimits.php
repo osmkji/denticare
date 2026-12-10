@@ -21,6 +21,7 @@ class PlanLimits
             'max_users' => 1,
             'can_export_mutual_forms' => false,
             'can_view_global_stats' => false,
+            'can_view_accounting' => false,
             'can_manage_lab_orders' => false,
             'can_use_ai_assistant' => false,
             'max_ai_messages' => 0,
@@ -69,6 +70,7 @@ class PlanLimits
             'max_users' => 2,
             'can_export_mutual_forms' => true,
             'can_view_global_stats' => true,
+            'can_view_accounting' => true,
             'can_manage_lab_orders' => false,
             'can_use_ai_assistant' => true,
             'max_ai_messages' => 100,
@@ -113,6 +115,7 @@ class PlanLimits
             'max_users' => null,
             'can_export_mutual_forms' => true,
             'can_view_global_stats' => true,
+            'can_view_accounting' => true,
             'can_manage_lab_orders' => true,
             'can_use_ai_assistant' => true,
             'max_ai_messages' => null,
@@ -172,6 +175,11 @@ class PlanLimits
     public static function canViewGlobalStats(?string $plan): bool
     {
         return self::PLANS[$plan ?? 'free']['can_view_global_stats'] ?? false;
+    }
+
+    public static function canViewAccounting(?string $plan): bool
+    {
+        return self::PLANS[$plan ?? 'free']['can_view_accounting'] ?? false;
     }
 
     public static function canManageLabOrders(?string $plan): bool

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import useTranslation from '@/Hooks/useTranslation';
 import axios from 'axios';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 
@@ -56,6 +57,7 @@ const TEMPLATE_STYLES = [
 ];
 
 export default function Branding({ auth, cabinet, dentistName }) {
+    const { t } = useTranslation();
     const { flash } = usePage().props;
     const [activeTab, setActiveTab] = useState('prescription'); // 'prescription' | 'invoice' | 'card'
     const [logoPreviewUrl, setLogoPreviewUrl] = useState(cabinet.logo_url || null);
@@ -259,18 +261,18 @@ export default function Branding({ auth, cabinet, dentistName }) {
                                 href={route('cabinet.settings')}
                                 className="font-bold text-slate-500 dark:text-slate-400 hover:text-[#0f4c5c] dark:hover:text-[#2a9d8f] transition"
                             >
-                                Paramètres
+                                {t('Paramètres')}
                             </Link>
                             <span className="text-slate-400">›</span>
                             <span className="font-bold uppercase tracking-wider text-[#0f4c5c] dark:text-[#2a9d8f] bg-[#0f4c5c]/10 dark:bg-[#2a9d8f]/15 px-2.5 py-0.5 rounded-full border border-[#0f4c5c]/20 dark:border-[#2a9d8f]/30">
-                                Documents & Carte de Visite
+                                {t('Documents & Carte de Visite')}
                             </span>
                         </div>
                         <h1 className="text-2xl font-black text-slate-900 dark:text-white mt-1.5">
-                            Personnalisation des Documents & Identité du Cabinet
+                            {t('Personnalisation des Documents & Identité du Cabinet')}
                         </h1>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                            Configurez votre charte graphique, cachet, INPE/ICE et visualisez instantanément vos ordonnances, factures et cartes de visite.
+                            {t('Logo, Cachet & Charte Graphique')} • {t('Coordonnées & Mentions Légales')}
                         </p>
                     </div>
 
@@ -279,7 +281,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
                             href={route('cabinet.settings')}
                             className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition"
                         >
-                            ← Paramètres Cabinet
+                            <span className="rtl:rotate-180 inline-block">←</span> {t('Paramètres Cabinet')}
                         </Link>
                         <a
                             href={route('pdf.business-card')}
@@ -288,13 +290,13 @@ export default function Branding({ auth, cabinet, dentistName }) {
                             className="px-4 py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#146c82] dark:bg-[#2a9d8f] dark:hover:bg-[#21867a] text-white font-bold text-xs shadow-md transition flex items-center gap-2"
                         >
                             <span>🪪</span>
-                            <span>Télécharger ma Carte de Visite (PDF)</span>
+                            <span>{t('Télécharger ma Carte de Visite (PDF)')}</span>
                         </a>
                     </div>
                 </div>
             }
         >
-            <Head title="Documents & Carte de Visite - DentiCare" />
+            <Head title={t('Documents & Carte de Visite - DentiCare')} />
 
             {(flash?.success || recentlySuccessful) && (
                 <div className="mb-6 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-bold flex items-center gap-2.5 shadow-sm">
@@ -311,10 +313,10 @@ export default function Branding({ auth, cabinet, dentistName }) {
                         <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
                             <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
                                 <span>🎨</span>
-                                <span>Logo, Cachet & Charte Graphique</span>
+                                <span>{t('Logo, Cachet & Charte Graphique')}</span>
                             </h2>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                Injectés automatiquement dans tous vos PDF (Ordonnances, Factures, Devis, Reçus).
+                                PDF (A4, A5, 85x55mm)
                             </p>
                         </div>
 
@@ -324,19 +326,19 @@ export default function Branding({ auth, cabinet, dentistName }) {
                             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex flex-col justify-between">
                                 <div>
                                     <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">
-                                        Logo du Cabinet
+                                        {t('Logo du Cabinet')}
                                     </label>
                                     <div className="h-20 rounded-lg bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center overflow-hidden p-2 mb-2.5">
                                         {logoPreviewUrl ? (
                                             <img src={logoPreviewUrl} alt="Logo" className="max-h-16 max-w-full object-contain" />
                                         ) : (
-                                            <span className="text-[11px] text-slate-400 text-center">Aucun logo</span>
+                                            <span className="text-[11px] text-slate-400 text-center">PNG/JPG</span>
                                         )}
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <label className="flex-1 cursor-pointer text-center py-1.5 px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition">
-                                        <span>Choisir PNG/JPG</span>
+                                        <span>{t('Choisir PNG/JPG')}</span>
                                         <input
                                             ref={logoInputRef}
                                             type="file"
@@ -350,7 +352,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
                                             type="button"
                                             onClick={() => handleClearFile('logo')}
                                             className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs font-bold"
-                                            title="Supprimer le logo"
+                                            title={t('Supprimer')}
                                         >
                                             ✕
                                         </button>
@@ -363,19 +365,19 @@ export default function Branding({ auth, cabinet, dentistName }) {
                             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex flex-col justify-between">
                                 <div>
                                     <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-2">
-                                        Cachet & Signature
+                                        {t('Cachet & Signature')}
                                     </label>
                                     <div className="h-20 rounded-lg bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center overflow-hidden p-2 mb-2.5">
                                         {stampPreviewUrl ? (
                                             <img src={stampPreviewUrl} alt="Cachet et signature" className="max-h-16 max-w-full object-contain" />
                                         ) : (
-                                            <span className="text-[11px] text-slate-400 text-center">PNG transparent conseillé</span>
+                                            <span className="text-[11px] text-slate-400 text-center">PNG/JPG</span>
                                         )}
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <label className="flex-1 cursor-pointer text-center py-1.5 px-2.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition">
-                                        <span>Choisir PNG/JPG</span>
+                                        <span>{t('Choisir PNG/JPG')}</span>
                                         <input
                                             ref={stampInputRef}
                                             type="file"
@@ -404,7 +406,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                                        Couleur Principale
+                                        {t('Couleur Principale')}
                                     </label>
                                     <div className="flex items-center gap-2">
                                         <input
@@ -426,7 +428,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
 
                                 <div>
                                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                                        Couleur d'Accentuation
+                                        {t("Couleur d'Accentuation")}
                                     </label>
                                     <div className="flex items-center gap-2">
                                         <input
@@ -472,7 +474,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
                         {/* Sélecteur de Style */}
                         <div>
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-                                Style des Documents
+                                {t('Style des Documents')}
                             </label>
                             <div className="grid grid-cols-3 gap-2.5">
                                 {TEMPLATE_STYLES.map((item) => {
@@ -482,14 +484,14 @@ export default function Branding({ auth, cabinet, dentistName }) {
                                             key={item.id}
                                             type="button"
                                             onClick={() => setData('template_style', item.id)}
-                                            className={`p-3 rounded-xl border text-left transition ${
+                                            className={`p-3 rounded-xl border text-start transition ${
                                                 active
                                                     ? 'border-[#0f4c5c] dark:border-[#2a9d8f] bg-[#0f4c5c]/5 dark:bg-[#2a9d8f]/15 ring-2 ring-[#0f4c5c]/20'
                                                     : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 hover:border-slate-300'
                                             }`}
                                         >
                                             <div className="text-xs font-black text-slate-900 dark:text-white flex items-center justify-between">
-                                                <span>{item.label}</span>
+                                                <span>{t(item.label)}</span>
                                                 {active && <span className="text-[#2a9d8f]">✓</span>}
                                             </div>
                                             <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
@@ -507,13 +509,13 @@ export default function Branding({ auth, cabinet, dentistName }) {
                     <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                         <h2 className="text-base font-black text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center gap-2">
                             <span>🏥</span>
-                            <span>Coordonnées & Mentions Légales</span>
+                            <span>{t('Coordonnées & Mentions Légales')}</span>
                         </h2>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div className="sm:col-span-2">
                                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                    Nom du Cabinet *
+                                    {t('Nom du Cabinet *')}
                                 </label>
                                 <input
                                     type="text"
@@ -527,7 +529,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
 
                             <div className="sm:col-span-2">
                                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                    Spécialité / Sous-titre
+                                    {t('Spécialité / Sous-titre')}
                                 </label>
                                 <input
                                     type="text"
@@ -540,7 +542,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
 
                             <div>
                                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                    N° INPE
+                                    {t('N° INPE')}
                                 </label>
                                 <input
                                     type="text"
@@ -553,7 +555,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
 
                             <div>
                                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                    N° ICE / Patente
+                                    {t('N° ICE / Patente')}
                                 </label>
                                 <input
                                     type="text"
@@ -566,7 +568,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
 
                             <div>
                                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                    Téléphone
+                                    {t('Téléphone')}
                                 </label>
                                 <input
                                     type="text"
@@ -579,7 +581,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
 
                             <div>
                                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                    Ville
+                                    {t('Ville')}
                                 </label>
                                 <input
                                     type="text"
@@ -592,7 +594,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
 
                             <div className="sm:col-span-2">
                                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                    Adresse du Cabinet
+                                    {t('Adresse du Cabinet')}
                                 </label>
                                 <input
                                     type="text"
@@ -605,7 +607,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
 
                             <div>
                                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                    Email de contact
+                                    {t('Email de contact')}
                                 </label>
                                 <input
                                     type="email"
@@ -619,7 +621,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
 
                             <div>
                                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                    Site Web
+                                    {t('Site Web')}
                                 </label>
                                 <input
                                     type="text"
@@ -632,7 +634,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
 
                             <div className="sm:col-span-2">
                                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                    Pied de page personnalisé (Horaires, mentions légales...)
+                                    {t('Pied de page personnalisé (Horaires, mentions légales...)')}
                                 </label>
                                 <textarea
                                     rows={3}
@@ -650,11 +652,8 @@ export default function Branding({ auth, cabinet, dentistName }) {
                                 <div>
                                     <h3 className="text-xs font-black text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                                         <span>🇲🇦</span>
-                                        <span>Version Arabe (En-tête Bilingue FR / AR)</span>
+                                        <span>{t('Version Arabe (En-tête Bilingue FR / AR)')}</span>
                                     </h3>
-                                    <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                                        Générée automatiquement par IA à l'enregistrement ou à la demande.
-                                    </p>
                                 </div>
                                 <button
                                     type="button"
@@ -662,7 +661,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
                                     disabled={translatingArabic}
                                     className="px-3 py-1.5 rounded-lg bg-[#0f4c5c]/10 hover:bg-[#0f4c5c]/20 dark:bg-[#2a9d8f]/20 dark:hover:bg-[#2a9d8f]/30 text-[#0f4c5c] dark:text-[#2a9d8f] font-bold text-[11px] transition shrink-0 disabled:opacity-50"
                                 >
-                                    {translatingArabic ? 'Traduction IA...' : '✨ Traduire en arabe'}
+                                    {translatingArabic ? t('Traduction IA...') : `✨ ${t('Traduire en arabe')}`}
                                 </button>
                             </div>
 
@@ -744,14 +743,14 @@ export default function Branding({ auth, cabinet, dentistName }) {
                                     disabled={processing}
                                     className="px-6 py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#146c82] dark:bg-[#2a9d8f] dark:hover:bg-[#21867a] text-white font-bold text-xs shadow-md transition disabled:opacity-50"
                                 >
-                                    {processing ? 'Enregistrement...' : 'Enregistrer la Personnalisation'}
+                                    {processing ? t('Enregistrement...') : t('Enregistrer la Personnalisation')}
                                 </button>
                             </div>
 
                             {arabicAutoNotice && (
                                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
                                     <span>✨</span>
-                                    <span>Traduction arabe générée automatiquement</span>
+                                    <span>{t('Traduction arabe générée automatiquement')}</span>
                                 </div>
                             )}
                         </div>
@@ -773,7 +772,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
                                             : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                                     }`}
                                 >
-                                    Aperçu Ordonnance
+                                    {t('Aperçu Ordonnance')}
                                 </button>
                                 <button
                                     type="button"
@@ -784,7 +783,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
                                             : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                                     }`}
                                 >
-                                    Aperçu Facture
+                                    {t('Aperçu Facture')}
                                 </button>
                                 <button
                                     type="button"
@@ -795,7 +794,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
                                             : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                                     }`}
                                 >
-                                    Aperçu Carte de Visite
+                                    {t('Aperçu Carte de Visite')}
                                 </button>
                             </div>
 
@@ -806,7 +805,7 @@ export default function Branding({ auth, cabinet, dentistName }) {
                                 className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-[#2a9d8f] hover:bg-slate-800 dark:hover:bg-[#21867a] text-white font-bold text-[11px] transition shrink-0"
                             >
                                 <span>⬇</span>
-                                <span>Télécharger ma Carte de Visite (PDF)</span>
+                                <span>{t('Télécharger ma Carte de Visite (PDF)')}</span>
                             </a>
                         </div>
 

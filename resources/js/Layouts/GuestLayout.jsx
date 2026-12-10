@@ -1,11 +1,12 @@
-import ApplicationLogo from '@/Components/ApplicationLogo';
+import LanguageSwitcher from '@/Components/LanguageSwitcher';
 import ThemeToggle from '@/Components/ThemeToggle';
 import { Link } from '@inertiajs/react';
 
 export default function GuestLayout({ children }) {
     return (
         <div className="flex min-h-screen flex-col items-center bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 pt-6 sm:justify-center sm:pt-0 transition-colors duration-200">
-            <div className="absolute top-4 right-4">
+            <div className="absolute top-4 end-4 flex items-center gap-2">
+                <LanguageSwitcher compact />
                 <ThemeToggle />
             </div>
 

@@ -2,9 +2,11 @@ import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Modal from '@/Components/Modal';
 import UpgradeModal from '@/Components/UpgradeModal';
+import useTranslation from '@/Hooks/useTranslation';
 import { Head, useForm, router } from '@inertiajs/react';
 
 export default function TeamIndex({ auth, members = [], quota = {} }) {
+    const { t } = useTranslation();
     const user = auth.user;
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [editingMember, setEditingMember] = useState(null);
@@ -25,6 +27,7 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
             view_daily_cash: true,
             view_global_revenue: false,
             view_clinical_notes: false,
+            can_view_accounting: false,
         },
     });
 
@@ -85,6 +88,14 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
             icon: '🦷',
             recommended: false,
             warning: 'Dossier clinique médical',
+        },
+        {
+            key: 'can_view_accounting',
+            title: 'Comptabilité — Saisie de Caisse Uniquement',
+            desc: 'Accéder au Journal de Caisse Journalier et saisir les sorties d\'espèces (sans accès aux bénéfices globaux ni aux exports comptables).',
+            icon: '💰',
+            recommended: false,
+            warning: 'Accès financier restreint à la caisse',
         },
     ];
 
@@ -202,7 +213,7 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
 
     return (
         <AuthenticatedLayout>
-            <Head title="Gestion de l'Équipe & Permissions - DentiCare" />
+            <Head title={t("Gestion de l'Équipe & Permissions - DentiCare")} />
 
             <div className="space-y-6">
                 {/* Header */}
@@ -210,16 +221,16 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                     <div>
                         <div className="flex items-center gap-2">
                             <span className="text-[11px] font-black uppercase tracking-wider text-[#2a9d8f] bg-[#2a9d8f]/10 dark:bg-[#2a9d8f]/20 px-2.5 py-0.5 rounded-full border border-[#2a9d8f]/20 dark:border-[#2a9d8f]/40">
-                                Paramètres & Organisation
+                                {t('Paramètres & Organisation')}
                             </span>
                             <span className="text-xs text-slate-400 dark:text-slate-600">•</span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Cabinet DentiCare</span>
+                            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{auth?.cabinet?.name || 'Cabinet DentiCare'}</span>
                         </div>
                         <h1 className="text-2xl font-black text-[#0f4c5c] dark:text-white mt-1">
-                            Gestion de l'Équipe & Permissions
+                            {t("Gestion de l'Équipe & Permissions")}
                         </h1>
                         <p className="text-xs text-slate-400 dark:text-slate-400 mt-0.5">
-                            Créez les accès de vos assistantes dentaires et attribuez des droits sécurisés adaptés à votre pratique.
+                            {t('Créez les accès de vos assistantes dentaires et attribuez des droits sécurisés adaptés à votre pratique.')}
                         </p>
                     </div>
 
@@ -228,7 +239,7 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                         onClick={handleOpenCreate}
                         className="px-5 py-2.5 rounded-2xl bg-[#0f4c5c] dark:bg-[#146c82] hover:bg-[#0f4c5c]/90 dark:hover:bg-[#146c82]/90 text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2 self-start md:self-auto"
                     >
-                        <span>+ Ajouter une Assistante</span>
+                        <span>{t('+ Ajouter une Assistante')}</span>
                     </button>
                 </div>
 
@@ -242,22 +253,21 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                             <div>
                                 <div className="flex items-center gap-2 flex-wrap">
                                     <span className="text-sm font-black text-slate-900 dark:text-white">
-                                        Formule actuelle :
+                                        {t('Formule actuelle :')}
                                     </span>
-                                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider border ${
-                                        quota.is_clinic
+                                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider border ${quota.is_clinic
                                             ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800'
                                             : quota.is_pro
-                                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                                            : 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
-                                    }`}>
-                                        Plan {quota.plan?.toUpperCase()}
+                                                ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                                                : 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                                        }`}>
+                                        {t('Forfait :plan', { plan: quota.plan?.toUpperCase() })}
                                     </span>
                                 </div>
                                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                    {quota.is_free && '1 compte praticien inclus • Assistantes bloquées sur le plan Gratuit.'}
-                                    {quota.is_pro && 'Jusqu\'à 2 utilisateurs actifs simultanés (1 dentiste + 1 assistante).'}
-                                    {quota.is_clinic && 'Comptes praticiens et assistantes illimités.'}
+                                    {quota.is_free && '1 praticien uniquement'}
+                                    {quota.is_pro && '2 utilisateurs max'}
+                                    {quota.is_clinic && t('Illimité')}
                                 </p>
                             </div>
                         </div>
@@ -266,18 +276,17 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                         <div className="flex flex-col sm:flex-row sm:items-center gap-4 lg:min-w-[320px]">
                             <div className="flex-1">
                                 <div className="flex justify-between text-xs font-bold mb-1.5">
-                                    <span className="text-slate-600 dark:text-slate-300">Utilisateurs actifs :</span>
+                                    <span className="text-slate-600 dark:text-slate-300">{t('Utilisateurs actifs :')}</span>
                                     <span className="font-mono text-[#0f4c5c] dark:text-[#2a9d8f] font-black">
                                         {quota.active_users_count} / {quota.max_users ? quota.max_users : '∞'}
                                     </span>
                                 </div>
                                 <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
                                     <div
-                                        className={`h-2.5 rounded-full transition-all duration-500 ${
-                                            !quota.can_add_member && !quota.is_clinic
+                                        className={`h-2.5 rounded-full transition-all duration-500 ${!quota.can_add_member && !quota.is_clinic
                                                 ? 'bg-amber-500'
                                                 : 'bg-[#2a9d8f]'
-                                        }`}
+                                            }`}
                                         style={{
                                             width: quota.max_users
                                                 ? `${Math.min(100, (quota.active_users_count / quota.max_users) * 100)}%`
@@ -340,10 +349,10 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                     <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                         <div>
                             <h2 className="text-base font-black text-[#0f4c5c] dark:text-white">
-                                Membres de l'Équipe ({members.length})
+                                {t("Membres de l'Équipe (:count)", { count: members.length })}
                             </h2>
                             <p className="text-xs text-slate-400 dark:text-slate-400">
-                                Liste des utilisateurs actifs et suspendus rattachés à votre cabinet.
+                                {t('Liste des utilisateurs actifs et suspendus rattachés à votre cabinet.')}
                             </p>
                         </div>
                     </div>
@@ -362,11 +371,10 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                 >
                                     {/* Infos Profil */}
                                     <div className="flex items-center gap-4">
-                                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg shrink-0 shadow-xs ${
-                                            isDentist
+                                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg shrink-0 shadow-xs ${isDentist
                                                 ? 'bg-[#0f4c5c] dark:bg-[#146c82] text-white'
                                                 : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
-                                        }`}>
+                                            }`}>
                                             {isDentist ? '🩺' : '👩‍⚕️'}
                                         </div>
 
@@ -377,22 +385,20 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                                 </h3>
 
                                                 {/* Badge Rôle */}
-                                                <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                                                    isDentist
+                                                <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${isDentist
                                                         ? 'bg-teal-50 dark:bg-teal-950/60 text-[#0f4c5c] dark:text-teal-300 border-teal-200 dark:border-teal-800'
                                                         : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
-                                                }`}>
-                                                    {isDentist ? 'Chirurgien-Dentiste' : 'Assistante Dentaire'}
+                                                    }`}>
+                                                    {isDentist ? t('Chirurgien-Dentiste') : t('Assistante Dentaire')}
                                                 </span>
 
                                                 {/* Badge Statut */}
-                                                <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                                                    member.is_active
+                                                <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full border ${member.is_active
                                                         ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                                                         : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
-                                                }`}>
+                                                    }`}>
                                                     <span className={`w-1.5 h-1.5 rounded-full ${member.is_active ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
-                                                    <span>{member.is_active ? 'Compte Actif' : 'Compte Suspendu'}</span>
+                                                    <span>{member.is_active ? t('Compte Actif') : t('Compte Suspendu')}</span>
                                                 </span>
                                             </div>
 
@@ -409,12 +415,12 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                         {/* Synthèse des permissions */}
                                         {isDentist ? (
                                             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl">
-                                                🔑 Accès Total (Praticien Propriétaire)
+                                                🔑 {t('Accès Total (Praticien Propriétaire)')}
                                             </span>
                                         ) : (
                                             <div className="flex items-center gap-2">
                                                 <span className="text-xs font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl">
-                                                    🛡️ {activePermissionsCount} / 7 droits accordés
+                                                    🛡️ {activePermissionsCount} / {permissionsConfig.length} {t('droits accordés')}
                                                 </span>
 
                                                 <button
@@ -422,7 +428,7 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                                     onClick={() => handleOpenEdit(member)}
                                                     className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs transition"
                                                 >
-                                                    ⚙️ Configurer les droits
+                                                    ⚙️ {t('Configurer les droits')}
                                                 </button>
                                             </div>
                                         )}
@@ -433,14 +439,12 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                                 <button
                                                     type="button"
                                                     onClick={() => handleToggleActiveQuick(member)}
-                                                    title={member.is_active ? 'Suspendre l\'accès de l\'assistante' : 'Réactiver le compte'}
-                                                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
-                                                        member.is_active
+                                                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${member.is_active
                                                             ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100'
                                                             : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
-                                                    }`}
+                                                        }`}
                                                 >
-                                                    <span>{member.is_active ? '⏸️ Suspendre' : '▶️ Réactiver'}</span>
+                                                    <span>{member.is_active ? `⏸️ ${t('Suspendre')}` : `▶️ ${t('Réactiver')}`}</span>
                                                 </button>
 
                                                 <button
@@ -472,10 +476,10 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                             </div>
                             <div>
                                 <h2 className="text-base font-black text-[#0f4c5c] dark:text-white">
-                                    Ajouter une Assistante Dentaire
+                                    {t('Ajouter une Assistante Dentaire')}
                                 </h2>
                                 <p className="text-xs text-slate-400">
-                                    Créez ses identifiants et personnalisez ses autorisations d'accès.
+                                    {t("Créez ses identifiants et personnalisez ses autorisations d'accès.")}
                                 </p>
                             </div>
                         </div>
@@ -489,12 +493,12 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                         </button>
                     </div>
 
-                    <div className="mt-5 space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+                    <div className="mt-5 space-y-4 max-h-[70vh] overflow-y-auto pe-1">
                         {/* Identité */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                    Nom & Prénom *
+                                    {t('Nom & Prénom *')}
                                 </label>
                                 <input
                                     type="text"
@@ -600,11 +604,10 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                 return (
                                     <label
                                         key={item.key}
-                                        className={`p-3 rounded-2xl border transition-all flex items-start justify-between gap-3 cursor-pointer select-none ${
-                                            isChecked
+                                        className={`p-3 rounded-2xl border transition-all flex items-start justify-between gap-3 cursor-pointer select-none ${isChecked
                                                 ? 'bg-slate-50 dark:bg-slate-800/80 border-slate-300 dark:border-slate-700 shadow-xs'
                                                 : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50/50'
-                                        }`}
+                                            }`}
                                     >
                                         <div className="flex items-start gap-3">
                                             <span className="text-xl mt-0.5">{item.icon}</span>
@@ -654,14 +657,14 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                             onClick={() => setShowCreateModal(false)}
                             className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold text-xs transition"
                         >
-                            Annuler
+                            {t('Annuler')}
                         </button>
                         <button
                             type="submit"
                             disabled={createForm.processing}
                             className="px-5 py-2.5 rounded-xl bg-[#0f4c5c] dark:bg-[#146c82] hover:bg-[#0f4c5c]/90 dark:hover:bg-[#146c82]/90 text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2"
                         >
-                            {createForm.processing ? 'Création...' : 'Créer le compte assistante'}
+                            {createForm.processing ? t('Création...') : t('Créer le compte assistante')}
                         </button>
                     </div>
                 </form>
@@ -678,10 +681,10 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                 </div>
                                 <div>
                                     <h2 className="text-base font-black text-[#0f4c5c] dark:text-white">
-                                        Droits & Accès de {editingMember.name}
+                                        {t('Droits & Accès de :name', { name: editingMember.name })}
                                     </h2>
                                     <p className="text-xs text-slate-400">
-                                        Email : {editingMember.email} • Rôle : Assistante Dentaire
+                                        {editingMember.email} • {t('Assistante Dentaire')}
                                     </p>
                                 </div>
                             </div>
@@ -695,30 +698,27 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                             </button>
                         </div>
 
-                        <div className="mt-5 space-y-4 max-h-[70vh] overflow-y-auto pr-1">
+                        <div className="mt-5 space-y-4 max-h-[70vh] overflow-y-auto pe-1">
                             {/* Toggle Actif / Suspendu */}
                             <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
                                 <div>
                                     <span className="font-extrabold text-xs text-slate-900 dark:text-white block">
-                                        Statut du compte utilisateur
+                                        {t('Statut du compte utilisateur')}
                                     </span>
                                     <span className="text-[11px] text-slate-400">
-                                        {editForm.data.is_active
-                                            ? 'Le compte est actif : l\'assistante peut se connecter et travailler.'
-                                            : 'Le compte est suspendu : toute connexion sera immédiatement bloquée.'}
+                                        {editForm.data.is_active ? t('Compte Actif') : t('Compte Suspendu')}
                                     </span>
                                 </div>
 
                                 <button
                                     type="button"
                                     onClick={() => editForm.setData('is_active', !editForm.data.is_active)}
-                                    className={`px-3 py-1.5 rounded-xl font-bold text-xs transition border ${
-                                        editForm.data.is_active
+                                    className={`px-3 py-1.5 rounded-xl font-bold text-xs transition border ${editForm.data.is_active
                                             ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                                             : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
-                                    }`}
+                                        }`}
                                 >
-                                    {editForm.data.is_active ? '✓ Actif' : '⏸️ Suspendu'}
+                                    {editForm.data.is_active ? `✓ ${t('Actif')}` : `⏸️ ${t('Suspendu')}`}
                                 </button>
                             </div>
 
@@ -729,11 +729,10 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                     return (
                                         <label
                                             key={item.key}
-                                            className={`p-3 rounded-2xl border transition-all flex items-start justify-between gap-3 cursor-pointer select-none ${
-                                                isChecked
+                                            className={`p-3 rounded-2xl border transition-all flex items-start justify-between gap-3 cursor-pointer select-none ${isChecked
                                                     ? 'bg-slate-50 dark:bg-slate-800/80 border-slate-300 dark:border-slate-700 shadow-xs'
                                                     : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50/50'
-                                            }`}
+                                                }`}
                                         >
                                             <div className="flex items-start gap-3">
                                                 <span className="text-xl mt-0.5">{item.icon}</span>
@@ -778,14 +777,14 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                 onClick={() => setEditingMember(null)}
                                 className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold text-xs transition"
                             >
-                                Annuler
+                                {t('Annuler')}
                             </button>
                             <button
                                 type="submit"
                                 disabled={editForm.processing}
                                 className="px-5 py-2.5 rounded-xl bg-[#0f4c5c] dark:bg-[#146c82] hover:bg-[#0f4c5c]/90 dark:hover:bg-[#146c82]/90 text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2"
                             >
-                                {editForm.processing ? 'Enregistrement...' : 'Enregistrer les modifications'}
+                                {editForm.processing ? t('Enregistrement...') : t('Enregistrer les modifications')}
                             </button>
                         </div>
                     </form>

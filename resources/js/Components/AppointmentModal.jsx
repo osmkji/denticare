@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import Modal from '@/Components/Modal';
 import { useForm, usePage } from '@inertiajs/react';
+import useTranslation from '@/Hooks/useTranslation';
 
 export default function AppointmentModal({
     show,
@@ -11,6 +12,7 @@ export default function AppointmentModal({
     initialTime = '09:00',
 }) {
     const { auth } = usePage().props;
+    const { t } = useTranslation();
     const [isCreatingNewPatient, setIsCreatingNewPatient] = useState(false);
     const [patientSearch, setPatientSearch] = useState('');
     const [selectedPatient, setSelectedPatient] = useState(null);
@@ -28,7 +30,7 @@ export default function AppointmentModal({
         new_patient_phone: '',
         new_patient_cin: '',
         dentist_id: dentists[0]?.id || auth?.user?.id || '',
-        motif: 'Consultation',
+        motif: t('Consultation'),
         scheduled_at: defaultDateTime,
         duration_minutes: 30,
         notes: '',
@@ -106,10 +108,10 @@ export default function AppointmentModal({
                         </div>
                         <div>
                             <h2 className="text-lg font-black text-[#0f4c5c] dark:text-white">
-                                Nouveau Rendez-vous
+                                {t('Nouveau Rendez-vous')}
                             </h2>
                             <p className="text-xs text-slate-400">
-                                Planification sur l'agenda médical DentiCare
+                                {t("Planification sur l'agenda médical DentiCare")}
                             </p>
                         </div>
                     </div>
@@ -135,7 +137,7 @@ export default function AppointmentModal({
                                     : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                             }`}
                         >
-                            🔍 Patient existant (Recherche)
+                            🔍 {t('Patient existant (Recherche)')}
                         </button>
                         <button
                             type="button"
@@ -146,7 +148,7 @@ export default function AppointmentModal({
                                     : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                             }`}
                         >
-                            + Nouveau Patient (À la volée)
+                            + {t('Nouveau Patient (À la volée)')}
                         </button>
                     </div>
 
@@ -154,7 +156,7 @@ export default function AppointmentModal({
                     {!isCreatingNewPatient ? (
                         <div className="relative">
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                Rechercher un patient *
+                                {t('Rechercher un patient')} *
                             </label>
                             <div className="relative">
                                 <input
@@ -167,20 +169,20 @@ export default function AppointmentModal({
                                         setIsDropdownOpen(true);
                                         if (selectedPatient) setSelectedPatient(null);
                                     }}
-                                    placeholder="Tapez un nom, prénom, tél (06...) ou CIN..."
-                                    className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f] pl-9"
+                                    placeholder={t('Tapez un nom, prénom, tél (06...) ou CIN...')}
+                                    className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f] ps-9"
                                 />
-                                <span className="absolute left-3 top-2.5 text-slate-400 text-xs">
+                                <span className="absolute start-3 top-2.5 text-slate-400 text-xs">
                                     🔍
                                 </span>
                             </div>
 
                             {/* Dropdown autocomplété */}
                             {isDropdownOpen && (
-                                <div className="absolute z-50 left-0 right-0 mt-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-h-52 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 animate-fade-in">
+                                <div className="absolute z-50 start-0 end-0 mt-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-h-52 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 animate-fade-in">
                                     {filteredPatients.length === 0 ? (
                                         <div className="p-3 text-center text-xs text-slate-400">
-                                            Aucun patient trouvé.
+                                            {t('Aucun patient trouvé.')}
                                             <button
                                                 type="button"
                                                 onClick={() => {
@@ -189,7 +191,7 @@ export default function AppointmentModal({
                                                 }}
                                                 className="block mx-auto mt-1 font-bold text-[#2a9d8f] hover:underline"
                                             >
-                                                + Créer à la volée maintenant
+                                                + {t('Créer à la volée maintenant')}
                                             </button>
                                         </div>
                                     ) : (
@@ -198,18 +200,18 @@ export default function AppointmentModal({
                                                 key={p.id}
                                                 type="button"
                                                 onClick={() => handleSelectPatient(p)}
-                                                className="w-full text-left p-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition flex items-center justify-between"
+                                                className="w-full text-start p-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition flex items-center justify-between"
                                             >
                                                 <div>
                                                     <span className="font-extrabold text-xs text-slate-900 dark:text-white block">
                                                         {p.first_name} {p.last_name}
                                                     </span>
                                                     <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                                        {p.phone || 'Pas de tél'} {p.cin ? `• CIN: ${p.cin}` : ''}
+                                                        {p.phone || t('Pas de tél')} {p.cin ? `• ${t('CIN')}: ${p.cin}` : ''}
                                                     </span>
                                                 </div>
                                                 <span className="text-[10px] font-bold text-[#2a9d8f] bg-[#2a9d8f]/10 px-2 py-0.5 rounded-full">
-                                                    Choisir →
+                                                    {t('Choisir')} <span className="inline-block rtl:rotate-180">→</span>
                                                 </span>
                                             </button>
                                         ))
@@ -220,7 +222,7 @@ export default function AppointmentModal({
                             {selectedPatient && (
                                 <div className="mt-2 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs flex items-center justify-between">
                                     <span className="font-bold text-emerald-800 dark:text-emerald-300">
-                                        Patient sélectionné : {selectedPatient.first_name} {selectedPatient.last_name} ({selectedPatient.phone || 'Sans tél'})
+                                        {t('Patient sélectionné :')} {selectedPatient.first_name} {selectedPatient.last_name} ({selectedPatient.phone || t('Sans tél')})
                                     </span>
                                     <span className="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
                                 </div>
@@ -233,19 +235,19 @@ export default function AppointmentModal({
                         /* Mode 2 : Création Rapide à la volée */
                         <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/90 dark:border-slate-800 space-y-3">
                             <span className="text-[11px] font-black uppercase text-[#2a9d8f] tracking-wider block">
-                                Fiche Patient Express :
+                                {t('Fiche Patient Express :')}
                             </span>
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Prénom *</label>
+                                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('Prénom *')}</label>
                                     <input
                                         type="text"
                                         required={isCreatingNewPatient}
                                         value={data.new_patient_first_name}
                                         onChange={(e) => setData('new_patient_first_name', e.target.value)}
                                         className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
-                                        placeholder="Ex: Youssef"
+                                        placeholder={t('Ex: Youssef')}
                                     />
                                     {errors.new_patient_first_name && (
                                         <p className="text-red-500 text-[11px] mt-1">{errors.new_patient_first_name}</p>
@@ -253,14 +255,14 @@ export default function AppointmentModal({
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nom *</label>
+                                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('Nom *')}</label>
                                     <input
                                         type="text"
                                         required={isCreatingNewPatient}
                                         value={data.new_patient_last_name}
                                         onChange={(e) => setData('new_patient_last_name', e.target.value)}
                                         className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
-                                        placeholder="Ex: Alaoui"
+                                        placeholder={t('Ex: Alaoui')}
                                     />
                                     {errors.new_patient_last_name && (
                                         <p className="text-red-500 text-[11px] mt-1">{errors.new_patient_last_name}</p>
@@ -270,7 +272,7 @@ export default function AppointmentModal({
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Téléphone (06...)</label>
+                                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('Téléphone (06...)')}</label>
                                     <input
                                         type="tel"
                                         value={data.new_patient_phone}
@@ -281,7 +283,7 @@ export default function AppointmentModal({
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">CIN (Optionnel)</label>
+                                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">{t('CIN (Optionnel)')}</label>
                                     <input
                                         type="text"
                                         value={data.new_patient_cin}
@@ -297,22 +299,22 @@ export default function AppointmentModal({
                     {/* Choix du Motif de consultation */}
                     <div>
                         <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                            Motif de consultation *
+                            {t('Motif de consultation')} *
                         </label>
                         <div className="flex flex-wrap gap-2 mb-2">
                             {predefinedMotifs.map((m) => (
                                 <button
                                     key={m.label}
                                     type="button"
-                                    onClick={() => setData('motif', m.label)}
+                                    onClick={() => setData('motif', t(m.label))}
                                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
-                                        data.motif === m.label
+                                        data.motif === t(m.label) || data.motif === m.label
                                             ? 'bg-[#0f4c5c] dark:bg-[#146c82] text-white shadow-xs'
                                             : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
                                     }`}
                                 >
                                     <span>{m.icon}</span>
-                                    <span>{m.label}</span>
+                                    <span>{t(m.label)}</span>
                                 </button>
                             ))}
                         </div>
@@ -322,14 +324,14 @@ export default function AppointmentModal({
                             value={data.motif}
                             onChange={(e) => setData('motif', e.target.value)}
                             className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
-                            placeholder="Ou précisez un autre motif..."
+                            placeholder={t('Ou précisez un autre motif...')}
                         />
                     </div>
 
                     {/* Durée estimée */}
                     <div>
                         <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                            Durée de la séance *
+                            {t('Durée de la séance')} *
                         </label>
                         <div className="grid grid-cols-4 gap-2">
                             {predefinedDurations.map((dur) => (
@@ -343,7 +345,7 @@ export default function AppointmentModal({
                                             : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                                     }`}
                                 >
-                                    {dur} min
+                                    {dur} {t('min')}
                                 </button>
                             ))}
                         </div>
@@ -353,7 +355,7 @@ export default function AppointmentModal({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                Date & Heure du RDV *
+                                {t('Date & Heure du RDV')} *
                             </label>
                             <input
                                 type="datetime-local"
@@ -369,7 +371,7 @@ export default function AppointmentModal({
 
                         <div>
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                Chirurgien-Dentiste *
+                                {t('Chirurgien-Dentiste')} *
                             </label>
                             <select
                                 value={data.dentist_id}
@@ -378,7 +380,7 @@ export default function AppointmentModal({
                             >
                                 {dentists.map((d) => (
                                     <option key={d.id} value={d.id}>
-                                        Dr. {d.name}
+                                        {t('Dr.')} {d.name}
                                     </option>
                                 ))}
                             </select>
@@ -388,14 +390,14 @@ export default function AppointmentModal({
                     {/* Notes additionnelles */}
                     <div>
                         <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                            Notes & Recommandations
+                            {t('Notes & Recommandations')}
                         </label>
                         <textarea
                             rows="2"
                             value={data.notes}
                             onChange={(e) => setData('notes', e.target.value)}
                             className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
-                            placeholder="Remarques au fauteuil, matériel à stériliser, devis..."
+                            placeholder={t('Remarques au fauteuil, matériel à stériliser, devis...')}
                         />
                     </div>
                 </div>
@@ -407,14 +409,14 @@ export default function AppointmentModal({
                         onClick={onClose}
                         className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold text-xs transition"
                     >
-                        Annuler
+                        {t('Annuler')}
                     </button>
                     <button
                         type="submit"
                         disabled={processing}
                         className="px-5 py-2.5 rounded-xl bg-[#0f4c5c] dark:bg-[#146c82] hover:bg-[#0f4c5c]/90 dark:hover:bg-[#146c82]/90 text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2"
                     >
-                        {processing ? 'Enregistrement...' : 'Confirmer le Rendez-vous'}
+                        {processing ? t('Enregistrement...') : t('Confirmer le Rendez-vous')}
                     </button>
                 </div>
             </form>

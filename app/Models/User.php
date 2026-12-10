@@ -162,6 +162,7 @@ class User extends Authenticatable
             'view_daily_cash' => true,
             'view_global_revenue' => false,
             'view_clinical_notes' => false,
+            'can_view_accounting' => false,
         ];
     }
 
@@ -232,5 +233,10 @@ class User extends Authenticatable
     public function canViewAllConversations(): bool
     {
         return $this->isDentist() || $this->hasPermission('view_all_conversations');
+    }
+
+    public function canViewAccounting(): bool
+    {
+        return $this->hasPermission('can_view_accounting');
     }
 }

@@ -4,11 +4,14 @@ import UpgradeModal from '@/Components/UpgradeModal';
 import QuickPatientModal from '@/Components/QuickPatientModal';
 import QuickAppointmentModal from '@/Components/QuickAppointmentModal';
 import ThemeToggle from '@/Components/ThemeToggle';
+import LanguageSwitcher from '@/Components/LanguageSwitcher';
 import ChatWidget from '@/Components/ChatWidget';
+import useTranslation from '@/Hooks/useTranslation';
 import { Link, usePage, router } from '@inertiajs/react';
 
 export default function AuthenticatedLayout({ header, children, patientsList = [], dentistsList = [] }) {
     const { auth, flash } = usePage().props;
+    const { t } = useTranslation();
     const user = auth.user;
     const cabinet = auth.cabinet;
 
@@ -38,10 +41,11 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
     const canSeeAppointments = user?.is_dentist || user?.permissions?.manage_appointments || user?.permissions?.manage_waiting_room;
     const canSeePatients = user?.is_dentist || user?.permissions?.manage_patients;
     const canSeePayments = user?.is_dentist || user?.permissions?.record_payments || user?.permissions?.view_daily_cash;
+    const canSeeAccounting = user?.is_dentist || user?.permissions?.can_view_accounting;
 
     const navLinks = [
         {
-            name: 'Tableau de bord',
+            name: t('Tableau de bord'),
             href: route('dashboard'),
             active: route().current('dashboard'),
             icon: (
@@ -51,7 +55,7 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
             ),
         },
         ...(canSeeAppointments ? [{
-            name: 'Agenda',
+            name: t('Agenda'),
             href: route('appointments.index'),
             active: route().current('appointments.*'),
             icon: (
@@ -61,7 +65,7 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
             ),
         }] : []),
         ...(canSeePatients ? [{
-            name: 'Patients',
+            name: t('Patients'),
             href: route('patients.index'),
             active: route().current('patients.*'),
             icon: (
@@ -71,7 +75,7 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
             ),
         }] : []),
         ...(canSeePayments ? [{
-            name: 'Facturation',
+            name: t('Facturation'),
             href: route('payments.index'),
             active: route().current('payments.*'),
             icon: (
@@ -80,8 +84,19 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
                 </svg>
             ),
         }] : []),
+        ...(canSeeAccounting ? [{
+            name: t('Comptabilité'),
+            href: route('accounting.index'),
+            active: route().current('accounting.*'),
+            badge: cabinet && !cabinet.can_view_accounting ? 'PRO' : null,
+            icon: (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            ),
+        }] : []),
         ...(user?.is_dentist ? [{
-            name: 'Équipe & Accès',
+            name: t('Équipe & Accès'),
             href: route('team.index'),
             active: route().current('team.*'),
             icon: (
@@ -90,7 +105,7 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
                 </svg>
             ),
         }, {
-            name: 'Documents & PDF',
+            name: t('Documents & PDF'),
             href: route('settings.branding'),
             active: route().current('settings.branding*'),
             icon: (
@@ -100,7 +115,7 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
             ),
         }] : []),
         {
-            name: 'Paramètres',
+            name: t('Paramètres'),
             href: route('cabinet.settings'),
             active: route().current('cabinet.*'),
             icon: (
@@ -136,9 +151,7 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
             />
 
             {/* BARRE LATÉRALE FIXE (SIDEBAR) */}
-            <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between transition-all duration-300 ease-in-out md:translate-x-0 ${
-                mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-            }`}>
+            <aside className={`fixed inset-y-0 start-0 z-50 w-64 bg-white dark:bg-slate-900 border-e border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between transition-all duration-300 ease-in-out ${mobileMenuOpen ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full'} md:!translate-x-0`}>
                 {/* Haut de la Sidebar : Logo & Actions Rapides */}
                 <div className="p-5 flex-1 flex flex-col overflow-y-auto">
                     {/* Brand Header */}
@@ -154,7 +167,7 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
                                     Denti<span className="text-[#2a9d8f] dark:text-[#2a9d8f]">Care</span>
                                 </span>
                                 <div className="text-[10px] uppercase font-bold tracking-wider text-slate-400 dark:text-slate-500 -mt-1">
-                                    Cabinet Dentaire
+                                    {t('Cabinet Dentaire')}
                                 </div>
                             </div>
                         </Link>
@@ -166,15 +179,14 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
                                     {cabinet?.name || 'Cabinet DentiCare'}
                                 </p>
                                 <p className="text-[10px] text-slate-400 dark:text-slate-500 capitalize">
-                                    Forfait {cabinet?.plan || 'free'}
+                                    {t('Forfait :plan', { plan: cabinet?.plan || 'free' })}
                                 </p>
                             </div>
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                cabinet?.is_free
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${cabinet?.is_free
                                     ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/50 dark:border-amber-800/50'
                                     : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/50 dark:border-emerald-800/50'
-                            }`}>
-                                {cabinet?.is_free ? `${cabinet?.patient_count || 0}/50` : 'Illimité'}
+                                }`}>
+                                {cabinet?.is_free ? `${cabinet?.patient_count || 0}/50` : t('Illimité')}
                             </span>
                         </div>
                     </div>
@@ -188,7 +200,7 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
                                 className="w-full py-2.5 px-3.5 rounded-xl bg-[#0f4c5c] hover:bg-[#0a3540] dark:bg-[#146c82] dark:hover:bg-[#0f4c5c] text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 dark:shadow-cyan-950/30 transition-all duration-200 flex items-center justify-center gap-2 group"
                             >
                                 <span className="text-base leading-none font-bold text-[#2a9d8f] group-hover:text-white transition">+</span>
-                                <span>Nouveau Patient</span>
+                                <span>{t('Nouveau Patient')}</span>
                             </button>
                         )}
 
@@ -201,7 +213,7 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
                                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
                                 </svg>
-                                <span>Nouveau RDV</span>
+                                <span>{t('Nouveau RDV')}</span>
                             </button>
                         )}
                     </div>
@@ -209,28 +221,33 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
                     {/* LIENS DE NAVIGATION */}
                     <nav className="py-4 space-y-1">
                         <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mb-2">
-                            Menu Principal
+                            {t('Menu Principal')}
                         </div>
                         {navLinks.map((link) => (
                             <Link
                                 key={link.name}
                                 href={link.href}
-                                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 ${
-                                    link.active
+                                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 ${link.active
                                         ? 'bg-[#0f4c5c] dark:bg-[#146c82] text-white shadow-sm'
                                         : 'text-slate-600 dark:text-slate-400 hover:text-[#0f4c5c] dark:hover:text-cyan-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                                }`}
+                                    }`}
                             >
                                 <span className={link.active ? 'text-[#2a9d8f] dark:text-cyan-300' : 'text-slate-400 dark:text-slate-500'}>
                                     {link.icon}
                                 </span>
-                                <span>{link.name}</span>
+                                <span className="flex-1">{link.name}</span>
+                                {link.badge && (
+                                    <span className="ms-auto px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase bg-amber-400/90 text-slate-950">
+                                        {link.badge}
+                                    </span>
+                                )}
                             </Link>
                         ))}
                     </nav>
 
-                    {/* Theme Switcher in Sidebar */}
-                    <div className="pt-2 pb-3">
+                    {/* Theme & Language Switcher in Sidebar */}
+                    <div className="pt-2 pb-3 space-y-2">
+                        <LanguageSwitcher className="w-full justify-between" compact />
                         <ThemeToggle variant="pill" />
                     </div>
 
@@ -238,31 +255,29 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
                     <div className="mt-auto pt-4 border-t border-slate-100 dark:border-slate-800/80">
                         <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
                             <div className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-400 mb-1.5 flex items-center justify-between">
-                                <span>Rôle RBAC Actuel :</span>
+                                <span>{t('Rôle RBAC Actuel :')}</span>
                                 <span className={`font-bold ${user.is_dentist ? 'text-[#0f4c5c] dark:text-cyan-300' : 'text-indigo-600 dark:text-indigo-400'}`}>
-                                    {user.is_dentist ? 'Dentiste' : 'Assistante'}
+                                    {user.is_dentist ? t('Dentiste') : t('Assistante')}
                                 </span>
                             </div>
                             <div className="grid grid-cols-2 gap-1.5">
                                 <button
                                     onClick={() => handleQuickSwitch('dentiste@denticare.fr')}
-                                    className={`py-1 px-1.5 text-[10px] font-bold rounded-lg transition-all duration-200 ${
-                                        user.is_dentist
+                                    className={`py-1 px-1.5 text-[10px] font-bold rounded-lg transition-all duration-200 ${user.is_dentist
                                             ? 'bg-[#0f4c5c] dark:bg-[#146c82] text-white'
                                             : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
-                                    }`}
+                                        }`}
                                 >
-                                    Dentiste
+                                    {t('Dentiste')}
                                 </button>
                                 <button
                                     onClick={() => handleQuickSwitch('assistante@denticare.fr')}
-                                    className={`py-1 px-1.5 text-[10px] font-bold rounded-lg transition-all duration-200 ${
-                                        user.is_assistant
+                                    className={`py-1 px-1.5 text-[10px] font-bold rounded-lg transition-all duration-200 ${user.is_assistant
                                             ? 'bg-indigo-600 text-white'
                                             : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
-                                    }`}
+                                        }`}
                                 >
-                                    Assistante
+                                    {t('Assistante')}
                                 </button>
                             </div>
                         </div>
@@ -273,15 +288,14 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
                 <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/90">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2.5 truncate">
-                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs text-white shrink-0 ${
-                                user.is_dentist ? 'bg-[#0f4c5c] dark:bg-[#146c82]' : 'bg-indigo-600'
-                            }`}>
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs text-white shrink-0 ${user.is_dentist ? 'bg-[#0f4c5c] dark:bg-[#146c82]' : 'bg-indigo-600'
+                                }`}>
                                 {user.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
                             </div>
                             <div className="truncate">
                                 <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{user.name}</p>
                                 <p className="text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider">
-                                    {user.is_dentist ? 'Praticien Titulaire' : 'Assistante Dentaire'}
+                                    {user.is_dentist ? t('Praticien Titulaire') : t('Assistante Dentaire')}
                                 </p>
                             </div>
                         </div>
@@ -291,9 +305,9 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
                             method="post"
                             as="button"
                             className="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                            title="Se déconnecter"
+                            title={t('Se déconnecter')}
                         >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                             </svg>
                         </Link>
@@ -309,8 +323,8 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
                 />
             )}
 
-            {/* CONTENU PRINCIPAL DÉCALÉ (md:pl-64) */}
-            <div className="flex-1 md:pl-64 flex flex-col min-h-screen">
+            {/* CONTENU PRINCIPAL DÉCALÉ (md:ps-64) */}
+            <div className="flex-1 md:ps-64 flex flex-col min-h-screen">
                 {/* Barre supérieure mobile / info */}
                 <header className="h-16 bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 transition-colors duration-200">
                     <div className="flex items-center gap-3">
@@ -326,13 +340,14 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
                         <div className="flex items-center gap-2">
                             <span className="w-2 h-2 rounded-full bg-[#2a9d8f] animate-pulse"></span>
                             <span className="text-xs font-bold text-slate-700 dark:text-slate-200">{cabinet?.name}</span>
-                            <span className="text-slate-300 dark:text-slate-700">•</span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Cabinet ouvert</span>
+                            <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">•</span>
+                            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium hidden sm:inline">{t('Cabinet ouvert')}</span>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-3">
-                        {/* Theme Switcher Icon in Header */}
+                    <div className="flex items-center gap-2.5 sm:gap-3">
+                        {/* Sélecteur de langue (FR | AR | EN) + Theme Switcher */}
+                        <LanguageSwitcher compact className="hidden md:inline-flex" />
                         <ThemeToggle />
 
                         {cabinet?.is_free && (
@@ -345,13 +360,15 @@ export default function AuthenticatedLayout({ header, children, patientsList = [
                                 }}
                                 className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-200 text-xs font-bold hover:bg-amber-100 dark:hover:bg-amber-900/60 transition"
                             >
-                                <span>⚡ Passer à DentiCare Pro</span>
+                                <span>⚡ {t('Passer à DentiCare Pro')}</span>
                             </button>
                         )}
 
-                        <div className="text-right hidden sm:block">
+                        <div className="text-end hidden sm:block">
                             <span className="text-xs font-bold text-slate-800 dark:text-slate-200">{user.name}</span>
-                            <span className="text-[10px] text-slate-400 dark:text-slate-500 block -mt-0.5 capitalize">{user.role}</span>
+                            <span className="text-[10px] text-slate-400 dark:text-slate-500 block -mt-0.5 capitalize">
+                                {user.is_dentist ? t('Dentiste') : t('Assistante')}
+                            </span>
                         </div>
                     </div>
                 </header>

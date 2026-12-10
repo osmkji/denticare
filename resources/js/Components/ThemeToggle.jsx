@@ -1,16 +1,18 @@
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from '@/Contexts/ThemeContext';
+import useTranslation from '@/Hooks/useTranslation';
 
 export default function ThemeToggle({ className = '', variant = 'button' }) {
     const { isDark, toggleTheme } = useTheme();
+    const { t } = useTranslation();
 
     if (variant === 'pill') {
         return (
             <button
                 type="button"
                 onClick={toggleTheme}
-                aria-label={isDark ? 'Passer au mode clair' : 'Passer au mode sombre'}
-                title={isDark ? 'Passer au mode clair' : 'Passer au mode sombre'}
+                aria-label={isDark ? t('Passer au mode clair') : t('Passer au mode sombre')}
+                title={isDark ? t('Passer au mode clair') : t('Passer au mode sombre')}
                 className={`flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-200 border ${
                     isDark
                         ? 'bg-slate-800/80 border-slate-700 text-slate-200 hover:bg-slate-800'
@@ -24,7 +26,7 @@ export default function ThemeToggle({ className = '', variant = 'button' }) {
                         <Sun className="w-4 h-4 text-amber-500 fill-amber-500/20" />
                     )}
                     <span className="text-[11px] font-bold">
-                        {isDark ? 'Mode Sombre' : 'Mode Clair'}
+                        {isDark ? t('Mode Sombre') : t('Mode Clair')}
                     </span>
                 </div>
                 <div
@@ -34,7 +36,7 @@ export default function ThemeToggle({ className = '', variant = 'button' }) {
                 >
                     <div
                         className={`w-3 h-3 rounded-full bg-white shadow-xs transition-transform transform ${
-                            isDark ? 'translate-x-3' : 'translate-x-0'
+                            isDark ? 'ltr:translate-x-3 rtl:-translate-x-3' : 'translate-x-0'
                         }`}
                     />
                 </div>
@@ -46,15 +48,15 @@ export default function ThemeToggle({ className = '', variant = 'button' }) {
         <button
             type="button"
             onClick={toggleTheme}
-            aria-label={isDark ? 'Passer au mode clair' : 'Passer au mode sombre'}
-            title={isDark ? 'Passer au mode clair' : 'Passer au mode sombre'}
+            aria-label={isDark ? t('Passer au mode clair') : t('Passer au mode sombre')}
+            title={isDark ? t('Passer au mode clair') : t('Passer au mode sombre')}
             className={`p-2 rounded-xl border transition-all duration-200 flex items-center justify-center ${
                 isDark
                     ? 'bg-slate-800 border-slate-700 text-amber-300 hover:bg-slate-700 hover:text-amber-200'
                     : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200 hover:text-slate-900'
             } ${className}`}
         >
-            <span className="sr-only">Changer de thème</span>
+            <span className="sr-only">{t('Changer de thème')}</span>
             {isDark ? (
                 <Sun className="w-4 h-4 transition-transform duration-300 rotate-0 hover:rotate-45 text-amber-400" />
             ) : (

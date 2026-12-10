@@ -3,8 +3,11 @@ import { usePage } from '@inertiajs/react';
 import axios from 'axios';
 import UpgradeModal from '@/Components/UpgradeModal';
 
+import useTranslation from '@/Hooks/useTranslation';
+
 export default function ChatWidget() {
     const { auth } = usePage().props;
+    const { t, intlLocale } = useTranslation();
     const cabinet = auth?.cabinet;
 
     const [isOpen, setIsOpen] = useState(false);
@@ -74,8 +77,8 @@ export default function ChatWidget() {
                     setMessages([
                         {
                             role: 'assistant',
-                            content: `Salam ! Marhaba bikom 👋\n\nJe suis **DentiCare Assistant**, votre copilote IA pour le cabinet **${cabinet?.name || ''}** 🇲🇦.\n\nJe peux vous assister en **Darija**, **Français** ou **Arabe** pour :\n• Trouver vos créneaux libres du jour ⏰\n• Rédiger un rappel de RDV WhatsApp en Darija 📲\n• Faire le point sur la salle d'attente 🛋️\n• Préparer des fiches de conseils post-soins 🦷`,
-                            created_at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                            content: t("Salam ! Marhaba bikom 👋\n\nJe suis **DentiCare Assistant**, votre copilote IA pour le cabinet **:cabinet** 🇲🇦.\n\nJe peux vous assister en **Darija**, **Français** ou **Arabe** pour :\n• Trouver vos créneaux libres du jour ⏰\n• Rédiger un rappel de RDV WhatsApp en Darija 📲\n• Faire le point sur la salle d'attente 🛋️\n• Préparer des fiches de conseils post-soins 🦷", { cabinet: cabinet?.name || '' }),
+                            created_at: new Date().toLocaleTimeString(intlLocale, { hour: '2-digit', minute: '2-digit' }),
                         },
                     ]);
                 }
@@ -104,7 +107,7 @@ export default function ChatWidget() {
         const tempUserMsg = {
             role: 'user',
             content: text,
-            created_at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            created_at: new Date().toLocaleTimeString(intlLocale, { hour: '2-digit', minute: '2-digit' }),
         };
 
         setMessages((prev) => [...prev, tempUserMsg]);
@@ -132,7 +135,7 @@ export default function ChatWidget() {
                     {
                         role: 'assistant',
                         content: data.reply || data.message,
-                        created_at: data.created_at || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        created_at: data.created_at || new Date().toLocaleTimeString(intlLocale, { hour: '2-digit', minute: '2-digit' }),
                     },
                 ]);
                 if (data.messages_used !== undefined) {
@@ -150,8 +153,8 @@ export default function ChatWidget() {
                     ...prev,
                     {
                         role: 'assistant',
-                        content: data?.message || "Une réponse inattendue a été reçue du serveur.",
-                        created_at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        content: data?.message || t("Une réponse inattendue a été reçue du serveur."),
+                        created_at: new Date().toLocaleTimeString(intlLocale, { hour: '2-digit', minute: '2-digit' }),
                     },
                 ]);
             }
@@ -168,8 +171,8 @@ export default function ChatWidget() {
                     ...prev,
                     {
                         role: 'assistant',
-                        content: "⚠️ Erreur 419 (CSRF token mismatch) : La session ou le jeton CSRF a expiré. Veuillez rafraîchir la page.",
-                        created_at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        content: t("⚠️ Erreur 419 (CSRF token mismatch) : La session ou le jeton CSRF a expiré. Veuillez rafraîchir la page."),
+                        created_at: new Date().toLocaleTimeString(intlLocale, { hour: '2-digit', minute: '2-digit' }),
                     },
                 ]);
             } else {
@@ -177,8 +180,8 @@ export default function ChatWidget() {
                     ...prev,
                     {
                         role: 'assistant',
-                        content: `⚠️ ${serverMessage || "Une erreur est survenue lors de la communication avec l'assistant."}`,
-                        created_at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        content: `⚠️ ${serverMessage || t("Une erreur est survenue lors de la communication avec l'assistant.")}`,
+                        created_at: new Date().toLocaleTimeString(intlLocale, { hour: '2-digit', minute: '2-digit' }),
                     },
                 ]);
             }
@@ -203,8 +206,8 @@ export default function ChatWidget() {
             setMessages([
                 {
                     role: 'assistant',
-                    content: `Nouvelle discussion commencée ! Comment puis-je vous aider aujourd'hui au cabinet **${cabinet?.name || ''}** ?`,
-                    created_at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    content: t("Nouvelle discussion commencée ! Comment puis-je vous aider aujourd'hui au cabinet **:cabinet** ?", { cabinet: cabinet?.name || '' }),
+                    created_at: new Date().toLocaleTimeString(intlLocale, { hour: '2-digit', minute: '2-digit' }),
                 },
             ]);
         } catch (e) {
@@ -220,8 +223,8 @@ export default function ChatWidget() {
 
     const triggerUpgradeModal = (customMsg = null, title = null) => {
         setUpgradeData({
-            title: title || 'DentiCare Assistant IA',
-            message: customMsg || "L'assistant virtuel intelligent DentiCare Assistant est réservé aux formules DentiCare Pro (199 DH) et Clinic (499 DH).",
+            title: title || t('DentiCare Assistant IA'),
+            message: customMsg || t("L'assistant virtuel intelligent DentiCare Assistant est réservé aux formules DentiCare Pro (199 DH) et Clinic (499 DH)."),
         });
         setShowUpgradeModal(true);
     };
@@ -229,10 +232,10 @@ export default function ChatWidget() {
     const isArabic = (text) => /[\u0600-\u06FF]/.test(text || '');
 
     const quickPrompts = [
-        "Créneaux libres aujourd'hui",
-        "Rédiger un rappel WhatsApp en Darija",
-        "Résumé de la salle d'attente",
-        "Conseils post-extraction (FR / Darija)",
+        t("Créneaux libres aujourd'hui"),
+        t("Rédiger un rappel WhatsApp en Darija"),
+        t("Résumé de la salle d'attente"),
+        t("Conseils post-extraction (FR / Darija)"),
     ];
 
     return (
@@ -244,25 +247,25 @@ export default function ChatWidget() {
             />
 
             {/* Bouton Flottant en bas à droite */}
-            <div className="fixed bottom-6 right-6 z-50">
+            <div className="fixed bottom-6 end-6 z-50">
                 {!isOpen && (
                     <button
                         type="button"
                         onClick={() => setIsOpen(true)}
                         className="group flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-[#0f4c5c] to-[#2a9d8f] hover:from-[#146c82] hover:to-[#238276] text-white shadow-xl shadow-[#0f4c5c]/30 hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-200"
-                        title="Ouvrir DentiCare Assistant IA"
+                        title={t('Ouvrir DentiCare Assistant IA')}
                     >
                         <div className="relative">
                             <span className="text-xl">🦷</span>
-                            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-white dark:border-slate-900 animate-pulse" />
+                            <span className="absolute -top-1 -end-1 w-2.5 h-2.5 bg-emerald-400 rounded-full border-2 border-white dark:border-slate-900 animate-pulse" />
                         </div>
-                        <div className="flex flex-col text-left">
+                        <div className="flex flex-col text-start">
                             <span className="text-xs font-black tracking-wide leading-tight flex items-center gap-1">
-                                <span>DentiCare Assistant</span>
-                                <span className="text-[10px] bg-amber-400 text-slate-950 font-black px-1.5 py-0.2 rounded-full uppercase">IA</span>
+                                <span>{t('DentiCare Assistant')}</span>
+                                <span className="text-[10px] bg-amber-400 text-slate-950 font-black px-1.5 py-0.2 rounded-full uppercase">{t('IA')}</span>
                             </span>
                             <span className="text-[10px] text-teal-100/90 font-medium leading-tight">
-                                Darija • FR • AR
+                                {t('Darija • FR • AR')}
                             </span>
                         </div>
                     </button>
@@ -271,7 +274,7 @@ export default function ChatWidget() {
 
             {/* Fenêtre de Chat Flottante */}
             {isOpen && (
-                <div className="fixed bottom-6 right-6 z-50 w-96 sm:w-[420px] max-w-[calc(100vw-2rem)] h-[600px] max-h-[85vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-3xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
+                <div className="fixed bottom-6 end-6 z-50 w-96 sm:w-[420px] max-w-[calc(100vw-2rem)] h-[600px] max-h-[85vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl rounded-3xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
                     {/* Header */}
                     <div className="p-4 bg-gradient-to-r from-[#0f4c5c] to-[#146c82] text-white flex items-center justify-between shadow-md shrink-0">
                         <div className="flex items-center gap-3">
@@ -280,25 +283,25 @@ export default function ChatWidget() {
                             </div>
                             <div>
                                 <div className="flex items-center gap-1.5">
-                                    <h3 className="font-extrabold text-sm text-white">DentiCare Assistant</h3>
+                                    <h3 className="font-extrabold text-sm text-white">{t('DentiCare Assistant')}</h3>
                                     <span className="text-[10px] bg-amber-400 text-slate-950 font-black px-1.5 py-0.2 rounded-full">
-                                        IA 🇲🇦
+                                        {t('IA')} 🇲🇦
                                     </span>
                                 </div>
                                 <div className="flex items-center gap-2 mt-0.5 text-[11px] text-teal-100/90">
                                     <span className="flex items-center gap-1">
                                         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                                        <span>En ligne</span>
+                                        <span>{t('En ligne')}</span>
                                     </span>
                                     <span>•</span>
                                     {quota.limit === null ? (
-                                        <span className="text-emerald-300 font-bold">Messages Illimités</span>
+                                        <span className="text-emerald-300 font-bold">{t('Messages Illimités')}</span>
                                     ) : quota.canUse ? (
                                         <span className={quota.hasReached ? "text-amber-300 font-bold" : ""}>
-                                            {quota.used} / {quota.limit} msgs
+                                            {quota.used} / {quota.limit} {t('msgs')}
                                         </span>
                                     ) : (
-                                        <span className="text-amber-300 font-bold">Plan Gratuit</span>
+                                        <span className="text-amber-300 font-bold">{t('Plan Gratuit')}</span>
                                     )}
                                 </div>
                             </div>
@@ -309,7 +312,7 @@ export default function ChatWidget() {
                                 <button
                                     type="button"
                                     onClick={handleResetConversation}
-                                    title="Nouvelle conversation"
+                                    title={t('Nouvelle conversation')}
                                     className="p-1.5 rounded-xl hover:bg-white/10 text-white/80 hover:text-white transition"
                                 >
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -338,27 +341,27 @@ export default function ChatWidget() {
                                     🔒
                                 </div>
                                 <span className="inline-block px-3 py-1 rounded-full text-xs font-black bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300 mb-2">
-                                    Fonctionnalité Pro & Clinic
+                                    {t('Fonctionnalité Pro & Clinic')}
                                 </span>
                                 <h4 className="text-base font-black text-slate-900 dark:text-white">
-                                    DentiCare Assistant IA
+                                    {t('DentiCare Assistant IA')}
                                 </h4>
                                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                                    Gagnez du temps au cabinet : analyse des créneaux libres en temps réel, rédaction de rappels WhatsApp en Darija, résumés de salle d'attente et conseils post-opératoires.
+                                    {t("Gagnez du temps au cabinet : analyse des créneaux libres en temps réel, rédaction de rappels WhatsApp en Darija, résumés de salle d'attente et conseils post-opératoires.")}
                                 </p>
 
-                                <div className="mt-4 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-left text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
+                                <div className="mt-4 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-start text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
                                     <div className="flex items-center gap-2">
                                         <span className="text-emerald-500">✓</span>
-                                        <span>Rappels WhatsApp en Darija en 1-clic</span>
+                                        <span>{t('Rappels WhatsApp en Darija en 1-clic')}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <span className="text-emerald-500">✓</span>
-                                        <span>Détection instantanée des créneaux libres</span>
+                                        <span>{t('Détection instantanée des créneaux libres')}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <span className="text-emerald-500">✓</span>
-                                        <span>100 messages IA / mois sur le forfait Pro</span>
+                                        <span>{t('100 messages IA / mois sur le forfait Pro')}</span>
                                     </div>
                                 </div>
 
@@ -367,7 +370,7 @@ export default function ChatWidget() {
                                     onClick={() => triggerUpgradeModal()}
                                     className="mt-5 w-full py-3 rounded-xl bg-[#0f4c5c] hover:bg-[#146c82] dark:bg-[#2a9d8f] dark:hover:bg-[#238276] text-white font-bold text-xs shadow-md transition"
                                 >
-                                    Passer à DentiCare Pro (199 DH / mois) →
+                                    {t('Passer à DentiCare Pro (199 DH / mois)')} <span className="inline-block rtl:rotate-180">→</span>
                                 </button>
                             </div>
                         ) : (
@@ -375,13 +378,13 @@ export default function ChatWidget() {
                                 {/* État Quota atteint sur Pro */}
                                 {quota.hasReached && (
                                     <div className="p-3 bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800/80 text-amber-900 dark:text-amber-200 text-xs flex items-center justify-between">
-                                        <span className="font-medium">⚠️ Quota mensuel de 100 messages atteint.</span>
+                                        <span className="font-medium">⚠️ {t('Quota mensuel de 100 messages atteint.')}</span>
                                         <button
                                             type="button"
-                                            onClick={() => triggerUpgradeModal("Passez au forfait Clinic pour bénéficier des messages IA illimités.", "Passer à DentiCare Clinic")}
+                                            onClick={() => triggerUpgradeModal(t("Passez au forfait Clinic pour bénéficier des messages IA illimités."), t("Passer à DentiCare Clinic"))}
                                             className="font-bold underline text-[#0f4c5c] dark:text-[#2a9d8f]"
                                         >
-                                            Débloquer Clinic
+                                            {t('Débloquer Clinic')}
                                         </button>
                                     </div>
                                 )}
@@ -400,8 +403,8 @@ export default function ChatWidget() {
                                                 <div
                                                     className={`max-w-[88%] p-3.5 rounded-2xl text-xs leading-relaxed shadow-xs relative group ${
                                                         isAssistant
-                                                            ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700/80 rounded-tl-xs'
-                                                            : 'bg-[#0f4c5c] dark:bg-[#2a9d8f] text-white rounded-tr-xs'
+                                                            ? 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700/80 rounded-ss-xs'
+                                                            : 'bg-[#0f4c5c] dark:bg-[#2a9d8f] text-white rounded-se-xs'
                                                     } ${rtl ? 'text-right' : 'text-left'}`}
                                                     dir={rtl ? 'rtl' : 'ltr'}
                                                 >
@@ -415,16 +418,16 @@ export default function ChatWidget() {
                                                         <span>{msg.created_at || ''}</span>
 
                                                         {isAssistant && (
-                                                            <div className="flex items-center gap-1.5 ml-auto">
+                                                            <div className="flex items-center gap-1.5 ms-auto">
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleCopy(msg.content, idx)}
                                                                     className="px-2 py-0.5 rounded-md hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 font-bold transition flex items-center gap-1"
                                                                 >
                                                                     {copiedIndex === idx ? (
-                                                                        <span className="text-emerald-600 dark:text-emerald-400">✓ Copié !</span>
+                                                                        <span className="text-emerald-600 dark:text-emerald-400">✓ {t('Copié !')}</span>
                                                                     ) : (
-                                                                        <span>📋 Copier</span>
+                                                                        <span>📋 {t('Copier')}</span>
                                                                     )}
                                                                 </button>
                                                             </div>
@@ -438,7 +441,7 @@ export default function ChatWidget() {
                                     {isLoading && (
                                         <div className="flex items-center gap-2 text-xs text-slate-400 dark:text-slate-500 p-2">
                                             <span className="w-2 h-2 rounded-full bg-[#0f4c5c] dark:bg-[#2a9d8f] animate-ping" />
-                                            <span>DentiCare Assistant réfléchit...</span>
+                                            <span>{t('DentiCare Assistant réfléchit...')}</span>
                                         </div>
                                     )}
 
@@ -474,7 +477,7 @@ export default function ChatWidget() {
                                             type="text"
                                             value={inputValue}
                                             onChange={(e) => setInputValue(e.target.value)}
-                                            placeholder="Posez votre question (Darija / FR / AR)..."
+                                            placeholder={t('Posez votre question (Darija / FR / AR)...')}
                                             disabled={isLoading || quota.hasReached}
                                             className="flex-1 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:border-[#0f4c5c] dark:focus:border-[#2a9d8f] focus:ring-[#0f4c5c] dark:focus:ring-[#2a9d8f] py-2.5 px-3"
                                         />
@@ -483,7 +486,7 @@ export default function ChatWidget() {
                                             disabled={isLoading || !inputValue.trim() || quota.hasReached}
                                             className="p-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#146c82] dark:bg-[#2a9d8f] dark:hover:bg-[#238276] text-white font-bold transition disabled:opacity-40 shadow-xs shrink-0"
                                         >
-                                            <svg className="w-4 h-4 transform rotate-90" fill="currentColor" viewBox="0 0 20 20">
+                                            <svg className="w-4 h-4 transform ltr:rotate-90 rtl:-rotate-90" fill="currentColor" viewBox="0 0 20 20">
                                                 <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
                                             </svg>
                                         </button>

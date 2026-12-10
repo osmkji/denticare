@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import UpgradeModal from '@/Components/UpgradeModal';
+import useTranslation from '@/Hooks/useTranslation';
 import { Head, useForm, router, Link, usePage } from '@inertiajs/react';
 
 export default function CabinetSettings({ auth, cabinet, patientCount, activeUsersCount, plans, subscriptionEndsAtFormatted, isLocalEnv }) {
+    const { t } = useTranslation();
     const [showUpgradeModal, setShowUpgradeModal] = useState(false);
     const { errors, flash } = usePage().props;
 
@@ -38,7 +40,7 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                     <div>
                         <div className="flex items-center gap-2">
                             <span className="text-xs font-bold uppercase tracking-wider text-[#0f4c5c] dark:text-[#2a9d8f] bg-[#0f4c5c]/10 dark:bg-[#2a9d8f]/15 px-2.5 py-0.5 rounded-full border border-[#0f4c5c]/20 dark:border-[#2a9d8f]/30">
-                                Abonnements & Cabinet
+                                {t('Abonnements & Cabinet')}
                             </span>
                             <span className="text-xs text-slate-400">•</span>
                             <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Cabinet ID #{cabinet.id}</span>
@@ -46,13 +48,13 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                                 <>
                                     <span className="text-xs text-slate-400">•</span>
                                     <span className="text-xs text-slate-500 dark:text-slate-400">
-                                        Renouvellement : {subscriptionEndsAtFormatted}
+                                        {subscriptionEndsAtFormatted}
                                     </span>
                                 </>
                             )}
                         </div>
                         <h1 className="text-2xl font-black text-slate-900 dark:text-white mt-1">
-                            Abonnements & Paramètres du Cabinet
+                            {t('Abonnements & Paramètres du Cabinet')}
                         </h1>
                     </div>
 
@@ -62,20 +64,20 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                                 href={route('settings.branding')}
                                 className="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-bold text-xs transition flex items-center gap-2"
                             >
-                                <span>🎨 Documents & Carte de Visite →</span>
+                                <span>🎨 {t('Documents & Carte de Visite')} <span className="rtl:rotate-180 inline-block">→</span></span>
                             </Link>
                             <Link
                                 href={route('team.index')}
                                 className="px-4 py-2.5 rounded-2xl bg-[#0f4c5c] hover:bg-[#146c82] dark:bg-[#2a9d8f] dark:hover:bg-[#238276] text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2"
                             >
-                                <span>👥 Gérer l'Équipe & Permissions →</span>
+                                <span>👥 {t("Gérer l'Équipe & Permissions")} <span className="rtl:rotate-180 inline-block">→</span></span>
                             </Link>
                         </div>
                     )}
                 </div>
             }
         >
-            <Head title="Abonnements & Cabinet - DentiCare Maroc" />
+            <Head title={t('Abonnements & Cabinet - DentiCare Maroc')} />
 
             <UpgradeModal
                 show={showUpgradeModal}
@@ -87,9 +89,9 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                 <div className="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-sm flex items-start gap-3 shadow-sm animate-fade-in">
                     <span className="text-lg">⏳</span>
                     <div className="flex-1">
-                        <h4 className="font-bold text-sm">Demande d'abonnement en cours de validation</h4>
+                        <h4 className="font-bold text-sm">{t("Demande d'abonnement en cours de validation")}</h4>
                         <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-300">
-                            Votre demande de passage au forfait <strong className="uppercase font-bold">{cabinet.pending_plan}</strong> a été enregistrée. Le forfait sera activé après validation du paiement.
+                            {cabinet.pending_plan?.toUpperCase()}
                         </p>
                     </div>
                 </div>
@@ -100,7 +102,7 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                 <div className="mb-6 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-sm flex items-start gap-3 shadow-sm animate-fade-in">
                     <span className="text-lg">⚠️</span>
                     <div className="flex-1">
-                        <h4 className="font-bold text-sm">Action impossible</h4>
+                        <h4 className="font-bold text-sm">{t('Action impossible')}</h4>
                         <p className="mt-0.5 text-xs text-rose-700 dark:text-rose-300">
                             {errors.plan || flash?.error}
                         </p>
@@ -111,17 +113,17 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
             {/* Test Helper Card for Freemium Limit (Environnement local uniquement) */}
             {isLocalEnv && (
                 <div className="mb-8 p-6 rounded-2xl bg-gradient-to-r from-[#0f4c5c] via-slate-900 to-slate-900 text-white shadow-lg relative overflow-hidden">
-                    <div className="absolute top-0 right-0 -mt-10 -mr-10 w-44 h-44 bg-[#2a9d8f]/20 rounded-full blur-3xl pointer-events-none" />
+                    <div className="absolute top-0 end-0 -mt-10 -me-10 w-44 h-44 bg-[#2a9d8f]/20 rounded-full blur-3xl pointer-events-none" />
                     <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative z-10">
                         <div>
                             <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded bg-amber-400 text-amber-950">
-                                Simulateur Freemium Maroc (Local)
+                                {t('Simulateur Freemium Maroc (Local)')}
                             </span>
                             <h2 className="text-lg font-bold mt-1 text-white">
-                                Tester le Seuil de 50 Patients et la Modale "Passer à DentiCare Pro"
+                                {t('Passer à DentiCare Pro')} ({patientCount} / 50)
                             </h2>
                             <p className="text-xs text-teal-100/80 mt-0.5">
-                                Votre cabinet compte actuellement <strong className="text-white">{patientCount} dossier(s) patient(s)</strong> et <strong className="text-white">{activeUsersCount} utilisateur(s) actif(s)</strong> sur la formule <strong className="uppercase text-amber-300">{cabinet.plan}</strong>.
+                                {patientCount} / 50 • {cabinet.plan}
                             </p>
                         </div>
 
@@ -131,7 +133,7 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                                 onClick={handleDemo50Patients}
                                 className="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shadow-md transition"
                             >
-                                ⚡ Amener le cabinet à 50 patients
+                                ⚡ {t('Amener le cabinet à 50 patients')}
                             </button>
                         </div>
                     </div>
@@ -143,10 +145,10 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                 <div className="flex items-center justify-between mb-6">
                     <div>
                         <h2 className="text-xl font-black text-slate-900 dark:text-white">
-                            Grille Tarifaire DentiCare (Maroc)
+                            {t('Grille Tarifaire DentiCare (Maroc)')}
                         </h2>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                            Facturation 100% en Dirhams (DH). Changez de formule en 1 clic selon l'évolution de votre activité.
+                            {t("Facturation 100% en Dirhams (DH). Changez de formule en 1 clic selon l'évolution de votre activité.")}
                         </p>
                     </div>
                 </div>
@@ -161,19 +163,19 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                         <div>
                             <div className="flex items-center justify-between">
                                 <span className="font-extrabold text-base text-slate-900 dark:text-white">
-                                    DentiCare Gratuit
+                                    {t('DentiCare Gratuit')}
                                 </span>
                                 {cabinet.plan === 'free' && (
                                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-teal-50 dark:bg-teal-950/70 text-[#0f4c5c] dark:text-[#2a9d8f] border border-[#0f4c5c]/20 dark:border-[#2a9d8f]/30">
-                                        Forfait Actuel
+                                        {t('Forfait Actuel')}
                                     </span>
                                 )}
                             </div>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                Pour démarrer votre cabinet
+                                {t('Pour démarrer votre cabinet')}
                             </p>
                             <p className="text-3xl font-black text-slate-900 dark:text-white mt-4">
-                                0 DH <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/ mois</span>
+                                0 DH <span className="text-xs font-normal text-slate-500 dark:text-slate-400">{t('/ mois')}</span>
                             </p>
 
                             <ul className="mt-6 space-y-2.5 text-xs">
@@ -218,7 +220,7 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                                     disabled
                                     className="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-xs font-bold cursor-default flex items-center justify-center gap-1.5"
                                 >
-                                    <span>✓ Formule Active</span>
+                                    <span>✓ {t('Formule Active')}</span>
                                 </button>
                             ) : (
                                 <button
@@ -227,7 +229,7 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                                     disabled={!isDentist}
                                     className="w-full py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold transition disabled:opacity-50"
                                 >
-                                    Rétrograder en Gratuit
+                                    {t('Rétrograder en Gratuit')}
                                 </button>
                             )}
                         </div>
@@ -239,27 +241,27 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                             ? 'border-[#0f4c5c] dark:border-[#2a9d8f] shadow-2xl ring-4 ring-[#0f4c5c]/15 dark:ring-[#2a9d8f]/20'
                             : 'border-[#0f4c5c]/60 dark:border-[#2a9d8f]/60 shadow-md hover:border-[#0f4c5c] dark:hover:border-[#2a9d8f]'
                     }`}>
-                        <div className="absolute -top-3.5 right-6 bg-[#0f4c5c] dark:bg-[#2a9d8f] text-white text-[10px] font-black uppercase px-3 py-1 rounded-full shadow-md flex items-center gap-1">
+                        <div className="absolute -top-3.5 end-6 bg-[#0f4c5c] dark:bg-[#2a9d8f] text-white text-[10px] font-black uppercase px-3 py-1 rounded-full shadow-md flex items-center gap-1">
                             <span>⭐</span>
-                            <span>Populaire</span>
+                            <span>{t('Populaire')}</span>
                         </div>
 
                         <div>
                             <div className="flex items-center justify-between">
                                 <span className="font-extrabold text-base text-[#0f4c5c] dark:text-[#2a9d8f]">
-                                    DentiCare Pro
+                                    {t('DentiCare Pro')}
                                 </span>
                                 {cabinet.plan === 'pro' && (
                                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-teal-50 dark:bg-teal-950/70 text-[#0f4c5c] dark:text-[#2a9d8f] border border-[#0f4c5c]/20 dark:border-[#2a9d8f]/30">
-                                        Forfait Actuel
+                                        {t('Forfait Actuel')}
                                     </span>
                                 )}
                             </div>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                Pour les cabinets en plein exercice
+                                {t('Pour les cabinets en plein exercice')}
                             </p>
                             <p className="text-3xl font-black text-slate-900 dark:text-white mt-4">
-                                199 DH <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/ mois</span>
+                                199 DH <span className="text-xs font-normal text-slate-500 dark:text-slate-400">{t('/ mois')}</span>
                             </p>
 
                             <ul className="mt-6 space-y-2.5 text-xs text-slate-700 dark:text-slate-200">
@@ -300,7 +302,7 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                                     disabled
                                     className="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-xs font-bold cursor-default flex items-center justify-center gap-1.5"
                                 >
-                                    <span>✓ Formule Active</span>
+                                    <span>✓ {t('Formule Active')}</span>
                                 </button>
                             ) : (
                                 <button
@@ -309,7 +311,7 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                                     disabled={!isDentist}
                                     className="w-full py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#146c82] dark:bg-[#2a9d8f] dark:hover:bg-[#238276] text-white text-xs font-bold shadow-md shadow-[#0f4c5c]/25 transition disabled:opacity-50"
                                 >
-                                    {cabinet.plan === 'clinic' ? 'Rétrograder en Pro (199 DH)' : 'Passer à DentiCare Pro (199 DH)'}
+                                    {t('Passer à DentiCare Pro (199 DH / mois)')}
                                 </button>
                             )}
                         </div>
@@ -324,19 +326,19 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                         <div>
                             <div className="flex items-center justify-between">
                                 <span className="font-extrabold text-base text-slate-900 dark:text-white">
-                                    DentiCare Clinic
+                                    {t('DentiCare Clinic')}
                                 </span>
                                 {cabinet.plan === 'clinic' && (
                                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60">
-                                        Forfait Actuel
+                                        {t('Forfait Actuel')}
                                     </span>
                                 )}
                             </div>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                Centres dentaires & cliniques multi-fauteuils
+                                {t('Centres dentaires & cliniques multi-fauteuils')}
                             </p>
                             <p className="text-3xl font-black text-slate-900 dark:text-white mt-4">
-                                499 DH <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/ mois</span>
+                                499 DH <span className="text-xs font-normal text-slate-500 dark:text-slate-400">{t('/ mois')}</span>
                             </p>
 
                             <ul className="mt-6 space-y-2.5 text-xs text-slate-700 dark:text-slate-200">
@@ -373,7 +375,7 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                                     disabled
                                     className="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-xs font-bold cursor-default flex items-center justify-center gap-1.5"
                                 >
-                                    <span>✓ Formule Active</span>
+                                    <span>✓ {t('Formule Active')}</span>
                                 </button>
                             ) : (
                                 <button
@@ -382,7 +384,7 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                                     disabled={!isDentist}
                                     className="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 dark:bg-purple-500 dark:hover:bg-purple-600 text-white text-xs font-bold shadow-md shadow-purple-600/25 transition disabled:opacity-50"
                                 >
-                                    Passer à DentiCare Clinic (499 DH)
+                                    {t('Passer à DentiCare Clinic (499 DH)')}
                                 </button>
                             )}
                         </div>
@@ -393,13 +395,13 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
             {/* Cabinet Info Form */}
             <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm max-w-2xl">
                 <h2 className="text-lg font-black text-slate-900 dark:text-white pb-3 border-b border-slate-100 dark:border-slate-800">
-                    Coordonnées du Cabinet Dentaire
+                    {t('Coordonnées du Cabinet Dentaire')}
                 </h2>
 
                 <form onSubmit={handleUpdateCabinet} className="mt-6 space-y-4">
                     <div>
                         <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                            Raison Sociale / Nom du cabinet *
+                            {t('Raison Sociale / Nom du cabinet *')}
                         </label>
                         <input
                             type="text"
@@ -413,7 +415,7 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                Téléphone fixe / Contact
+                                {t('Téléphone fixe / Contact')}
                             </label>
                             <input
                                 type="text"
@@ -425,7 +427,7 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                         </div>
                         <div>
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                Ville
+                                {t('Ville')}
                             </label>
                             <input
                                 type="text"
@@ -439,7 +441,7 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
 
                     <div>
                         <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                            Adresse
+                            {t('Adresse')}
                         </label>
                         <input
                             type="text"
@@ -453,15 +455,15 @@ export default function CabinetSettings({ auth, cabinet, patientCount, activeUse
                     <div className="pt-4 flex items-center justify-between">
                         {recentlySuccessful && (
                             <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                                ✓ Enregistré avec succès
+                                ✓ {t('Enregistré avec succès')}
                             </span>
                         )}
                         <button
                             type="submit"
                             disabled={processing}
-                            className="ml-auto px-6 py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#146c82] dark:bg-[#2a9d8f] dark:hover:bg-[#238276] text-white font-bold text-xs shadow-md transition disabled:opacity-50"
+                            className="ms-auto px-6 py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#146c82] dark:bg-[#2a9d8f] dark:hover:bg-[#238276] text-white font-bold text-xs shadow-md transition disabled:opacity-50"
                         >
-                            Sauvegarder les Coordonnées
+                            {t('Sauvegarder les Coordonnées')}
                         </button>
                     </div>
                 </form>

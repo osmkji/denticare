@@ -36,6 +36,7 @@ class TenantDatabaseManager
      */
     public static function resetTestingEnvironment(): void
     {
+        Tenant::$runAsDepth = 0;
         self::cleanupTestingDatabases();
         self::$testingRunId = uniqid('run_', true);
     }

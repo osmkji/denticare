@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import Modal from '@/Components/Modal';
 import { useForm, router } from '@inertiajs/react';
+import useTranslation from '@/Hooks/useTranslation';
 
 export default function PatientDocumentsTab({ patient, documents = [], user }) {
+    const { t, formatDate } = useTranslation();
     const [selectedTypeFilter, setSelectedTypeFilter] = useState('all');
     const [previewDoc, setPreviewDoc] = useState(null);
     const [showUploadModal, setShowUploadModal] = useState(false);
@@ -25,7 +27,7 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
     };
 
     const handleDelete = (doc) => {
-        if (confirm(`Confirmez-vous la suppression du document « ${doc.title} » ?`)) {
+        if (confirm(t("Confirmez-vous la suppression du document « :title » ?", { title: doc.title }))) {
             router.delete(route('patient-documents.destroy', doc.id), {
                 preserveScroll: true,
             });
@@ -49,10 +51,10 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h2 className="text-base font-black text-[#0f4c5c] dark:text-white">
-                        Imagerie Médicale & Documents Cliniques
+                        {t('Imagerie Médicale & Documents Cliniques')}
                     </h2>
                     <p className="text-xs text-slate-400 dark:text-slate-400">
-                        Panoramiques (OPT), rétro-alvéolaires, photographies intrabuccales et comptes-rendus.
+                        {t('Panoramiques (OPT), rétro-alvéolaires, photographies intrabuccales et comptes-rendus.')}
                     </p>
                 </div>
 
@@ -61,7 +63,7 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                     onClick={() => setShowUploadModal(true)}
                     className="px-4 py-2.5 rounded-2xl bg-[#0f4c5c] dark:bg-[#146c82] hover:bg-[#0f4c5c]/90 dark:hover:bg-[#146c82]/90 text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2 self-start sm:self-auto"
                 >
-                    <span>+ Téléverser une Radio / Photo</span>
+                    <span>+ {t('Téléverser une Radio / Photo')}</span>
                 </button>
             </div>
 
@@ -77,7 +79,7 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                                 : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                         }`}
                     >
-                        Tous ({documents.length})
+                        {t('Tous')} ({documents.length})
                     </button>
                     <button
                         type="button"
@@ -88,7 +90,7 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                                 : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                         }`}
                     >
-                        🩻 Radiographies ({documents.filter((d) => d.type === 'xray').length})
+                        🩻 {t('Radiographies')} ({documents.filter((d) => d.type === 'xray').length})
                     </button>
                     <button
                         type="button"
@@ -99,7 +101,7 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                                 : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                         }`}
                     >
-                        📷 Photographies ({documents.filter((d) => d.type === 'photo').length})
+                        📷 {t('Photographies')} ({documents.filter((d) => d.type === 'photo').length})
                     </button>
                     <button
                         type="button"
@@ -110,7 +112,7 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                                 : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                         }`}
                     >
-                        📄 Autres ({documents.filter((d) => d.type === 'other').length})
+                        📄 {t('Autres')} ({documents.filter((d) => d.type === 'other').length})
                     </button>
                 </div>
             </div>
@@ -121,16 +123,16 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                     <div className="w-16 h-16 rounded-3xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center font-black text-2xl mx-auto mb-3">
                         🩻
                     </div>
-                    <h3 className="text-sm font-black text-slate-700 dark:text-slate-200">Aucun document dans cette catégorie</h3>
+                    <h3 className="text-sm font-black text-slate-700 dark:text-slate-200">{t('Aucun document dans cette catégorie')}</h3>
                     <p className="text-xs text-slate-400 dark:text-slate-400 mt-1 max-w-sm mx-auto">
-                        Téléversez les radiographies panoramiques, clichés rétro-alvéolaires ou photographies de suivi clinique du patient.
+                        {t('Téléversez les radiographies panoramiques, clichés rétro-alvéolaires ou photographies de suivi clinique du patient.')}
                     </p>
                     <button
                         type="button"
                         onClick={() => setShowUploadModal(true)}
                         className="mt-4 px-4 py-2 rounded-xl bg-[#2a9d8f] text-white font-bold text-xs hover:bg-[#2a9d8f]/90 transition"
                     >
-                        + Ajouter un premier cliché
+                        + {t('Ajouter un premier cliché')}
                     </button>
                 </div>
             ) : (
@@ -158,11 +160,11 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                                     />
                                     <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
                                         <span className="px-3 py-1.5 rounded-xl bg-white/90 text-slate-900 font-black text-xs shadow-md">
-                                            🔍 Agrandir
+                                            🔍 {t('Agrandir')}
                                         </span>
                                     </div>
-                                    <span className={`absolute top-3 left-3 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-xs ${config.badge}`}>
-                                        {config.icon} {config.label}
+                                    <span className={`absolute top-3 start-3 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-xs ${config.badge}`}>
+                                        {config.icon} {t(config.label)}
                                     </span>
                                 </div>
 
@@ -173,7 +175,7 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                                             {doc.title}
                                         </h4>
                                         <p className="text-[11px] text-slate-400 mt-1">
-                                            Ajouté le {new Date(doc.created_at).toLocaleDateString('fr-FR')}
+                                            {t('Ajouté le :date', { date: formatDate(doc.created_at) })}
                                         </p>
                                     </div>
 
@@ -185,16 +187,16 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                                             rel="noopener noreferrer"
                                             className="text-xs font-bold text-[#2a9d8f] hover:underline"
                                         >
-                                            Télécharger / Ouvrir ↗
+                                            {t('Télécharger / Ouvrir')} <span className="inline-block rtl:-scale-x-100">↗</span>
                                         </a>
 
                                         <button
                                             type="button"
                                             onClick={() => handleDelete(doc)}
                                             className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 text-xs font-medium transition"
-                                            title="Supprimer ce document"
+                                            title={t('Supprimer ce document')}
                                         >
-                                            Supprimer
+                                            {t('Supprimer')}
                                         </button>
                                     </div>
                                 </div>
@@ -211,7 +213,7 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                         <div className="flex items-center gap-2">
                             <span className="text-xl">🩻</span>
                             <h3 className="text-base font-black text-[#0f4c5c] dark:text-white">
-                                Téléverser un Document ou une Radio
+                                {t('Téléverser un Document ou une Radio')}
                             </h3>
                         </div>
                         <button
@@ -226,7 +228,7 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                     <div className="mt-5 space-y-4">
                         <div>
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                Titre du document *
+                                {t('Titre du document')} *
                             </label>
                             <input
                                 type="text"
@@ -234,37 +236,37 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                                 value={data.title}
                                 onChange={(e) => setData('title', e.target.value)}
                                 className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
-                                placeholder="Ex: Radio Panoramique Initiale"
+                                placeholder={t('Ex: Radio Panoramique Initiale')}
                             />
                             {errors.title && <p className="text-red-500 text-[11px] mt-1">{errors.title}</p>}
                         </div>
 
                         <div>
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                Type de document *
+                                {t('Type de document')} *
                             </label>
                             <select
                                 value={data.type}
                                 onChange={(e) => setData('type', e.target.value)}
                                 className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
                             >
-                                <option value="xray">🩻 Radiographie (X-Ray, Panoramique, Rétro-alvéolaire)</option>
-                                <option value="photo">📷 Photographie clinique intrabuccale</option>
-                                <option value="other">📄 Autre document / Compte-rendu médical</option>
+                                <option value="xray">🩻 {t('Radiographie (X-Ray, Panoramique, Rétro-alvéolaire)')}</option>
+                                <option value="photo">📷 {t('Photographie clinique intrabuccale')}</option>
+                                <option value="other">📄 {t('Autre document / Compte-rendu médical')}</option>
                             </select>
                             {errors.type && <p className="text-red-500 text-[11px] mt-1">{errors.type}</p>}
                         </div>
 
                         <div>
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                Fichier (JPG, PNG, WEBP, PDF) *
+                                {t('Fichier (JPG, PNG, WEBP, PDF)')} *
                             </label>
                             <input
                                 type="file"
                                 required
                                 accept="image/*,.pdf"
                                 onChange={(e) => setData('file', e.target.files[0])}
-                                className="w-full text-xs text-slate-500 dark:text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0f4c5c]/10 dark:file:bg-[#2a9d8f]/20 file:text-[#0f4c5c] dark:file:text-[#2a9d8f] hover:file:bg-[#0f4c5c]/20"
+                                className="w-full text-xs text-slate-500 dark:text-slate-400 file:me-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0f4c5c]/10 dark:file:bg-[#2a9d8f]/20 file:text-[#0f4c5c] dark:file:text-[#2a9d8f] hover:file:bg-[#0f4c5c]/20"
                             />
                             {errors.file && <p className="text-red-500 text-[11px] mt-1">{errors.file}</p>}
                         </div>
@@ -276,14 +278,14 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                             onClick={() => setShowUploadModal(false)}
                             className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold text-xs transition"
                         >
-                            Annuler
+                            {t('Annuler')}
                         </button>
                         <button
                             type="submit"
                             disabled={processing}
                             className="px-5 py-2.5 rounded-xl bg-[#0f4c5c] dark:bg-[#146c82] hover:bg-[#0f4c5c]/90 dark:hover:bg-[#146c82]/90 text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition"
                         >
-                            {processing ? 'Téléversement...' : 'Ajouter au dossier'}
+                            {processing ? t('Téléversement...') : t('Ajouter au dossier')}
                         </button>
                     </div>
                 </form>
@@ -297,7 +299,7 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                             <div>
                                 <h3 className="font-bold text-sm text-white">{previewDoc.title}</h3>
                                 <p className="text-xs text-slate-400">
-                                    Patient : {patient.full_name} • Ajouté le {new Date(previewDoc.created_at).toLocaleDateString('fr-FR')}
+                                    {t('Patient :name • Ajouté le :date', { name: patient.full_name, date: formatDate(previewDoc.created_at) })}
                                 </p>
                             </div>
                             <button
@@ -324,7 +326,7 @@ export default function PatientDocumentsTab({ patient, documents = [], user }) {
                                 rel="noopener noreferrer"
                                 className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition"
                             >
-                                Ouvrir dans un nouvel onglet ↗
+                                {t('Ouvrir dans un nouvel onglet')} <span className="inline-block rtl:-scale-x-100">↗</span>
                             </a>
                         </div>
                     </div>

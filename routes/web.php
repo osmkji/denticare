@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountingController;
 use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\CabinetBrandingController;
@@ -69,6 +70,15 @@ Route::middleware(['auth', 'verified', 'active', 'cabinet'])->group(function () 
     // Encaissements & Règlements
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');
+
+    // Comptabilité & Gestion Financière (Pro / Clinic + permission assistante caisse)
+    Route::get('/accounting', [AccountingController::class, 'index'])->name('accounting.index');
+    Route::get('/accounting/cash-register', [AccountingController::class, 'cashRegister'])->name('accounting.cash-register');
+    Route::post('/accounting/expenses', [AccountingController::class, 'storeExpense'])->name('accounting.expenses.store');
+    Route::delete('/accounting/expenses/{expense}', [AccountingController::class, 'destroyExpense'])->name('accounting.expenses.destroy');
+    Route::get('/accounting/expenses/{expense}/receipt', [AccountingController::class, 'downloadReceipt'])->name('accounting.expenses.receipt');
+    Route::get('/accounting/export-csv', [AccountingController::class, 'exportCsv'])->name('accounting.export-csv');
+    Route::get('/accounting/export-pdf', [AccountingController::class, 'exportPdf'])->name('accounting.export-pdf');
 
     // Ordonnances Médicales & Médicaments
     Route::get('/medications', [PrescriptionController::class, 'medications'])->name('medications.index');

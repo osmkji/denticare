@@ -3,9 +3,11 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import UpgradeModal from '@/Components/UpgradeModal';
 import QuickPatientModal from '@/Components/QuickPatientModal';
 import Modal from '@/Components/Modal';
+import useTranslation from '@/Hooks/useTranslation';
 import { Head, Link, useForm, router } from '@inertiajs/react';
 
 export default function PatientsIndex({ auth, patients, filters, quota }) {
+    const { t, formatNumber } = useTranslation();
     const user = auth.user;
     const [search, setSearch] = useState(filters.search || '');
     const [unpaidOnly, setUnpaidOnly] = useState(filters.unpaid_only || false);
@@ -85,13 +87,13 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                     <div>
                         <div className="flex items-center gap-2">
                             <span className="text-[11px] font-black uppercase tracking-wider text-[#2a9d8f] bg-[#2a9d8f]/10 px-2.5 py-0.5 rounded-full border border-[#2a9d8f]/20">
-                                Répertoire & Administration
+                                {t('Répertoire & Administration')}
                             </span>
                             <span className="text-xs text-slate-300">•</span>
-                            <span className="text-xs text-slate-500 font-medium">Fichier Central Patients</span>
+                            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{t('Fichier Central Patients')}</span>
                         </div>
-                        <h1 className="text-2xl font-black text-[#0f4c5c] mt-1">
-                            Répertoire Patients & Fiche Administrative
+                        <h1 className="text-2xl font-black text-[#0f4c5c] dark:text-cyan-300 mt-1">
+                            {t('Répertoire Patients & Fiche Administrative')}
                         </h1>
                     </div>
 
@@ -104,7 +106,7 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                             <svg className="w-4 h-4 text-[#0f4c5c] dark:text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                             </svg>
-                            <span>Importer CSV</span>
+                            <span>{t('Importer CSV')}</span>
                         </button>
 
                         <button
@@ -119,13 +121,13 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                             className="px-4 py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#0a3540] dark:bg-[#146c82] dark:hover:bg-[#0f4c5c] text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2"
                         >
                             <span className="text-sm font-bold text-[#2a9d8f]">+</span>
-                            <span>Nouveau Patient</span>
+                            <span>{t('Nouveau Patient')}</span>
                         </button>
                     </div>
                 </div>
             }
         >
-            <Head title="Répertoire Patients - DentiCare" />
+            <Head title={t('Répertoire Patients - DentiCare')} />
 
             <UpgradeModal
                 show={showUpgradeModal}
@@ -148,14 +150,14 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                         <div className="space-y-1.5 flex-1">
                             <div className="flex items-center gap-2">
                                 <span className="text-xs font-black uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800/60">
-                                    Forfait DentiCare Free
+                                    {t('Forfait DentiCare Free')}
                                 </span>
                                 <span className="text-xs font-extrabold text-slate-800 dark:text-slate-200">
-                                    {quota.count} / {quota.limit} patients utilisés
+                                    {t(':count / :limit patients utilisés', { count: quota.count, limit: quota.limit })}
                                 </span>
                                 {quota.has_reached_limit && (
                                     <span className="text-[10px] font-black uppercase text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded-full border border-rose-200 dark:border-rose-800 animate-pulse">
-                                        Seuil de 50 Atteint
+                                        {t('Seuil de 50 Atteint')}
                                     </span>
                                 )}
                             </div>
@@ -176,8 +178,8 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
 
                             <p className="text-xs text-slate-500 dark:text-slate-400">
                                 {quota.has_reached_limit
-                                    ? "La création et l'importation de nouveaux dossiers sont bloquées. Débloquez les dossiers patients illimités avec DentiCare Pro."
-                                    : `Il vous reste ${quota.limit - quota.count} dossier(s) disponible(s) avant la limite Freemium.`}
+                                    ? t('patients.limit_reached_desc')
+                                    : t('patients.remaining_desc', { count: quota.limit - quota.count })}
                             </p>
                         </div>
 
@@ -189,7 +191,7 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                             </svg>
-                            <span>Passer à DentiCare Pro (Illimité)</span>
+                            <span>{t('Passer à DentiCare Pro (Illimité)')}</span>
                         </button>
                     </div>
                 </div>
@@ -203,17 +205,17 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                         type="text"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Recherche instantanée par nom, prénom, téléphone, CIN..."
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:border-[#2a9d8f] focus:ring-[#2a9d8f] text-xs font-medium placeholder-slate-400 dark:placeholder-slate-500"
+                        placeholder={t('Recherche instantanée par nom, prénom, téléphone, CIN...')}
+                        className="w-full ps-10 pe-4 py-2.5 rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:border-[#2a9d8f] focus:ring-[#2a9d8f] text-xs font-medium placeholder-slate-400 dark:placeholder-slate-500"
                     />
-                    <svg className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 text-slate-400 absolute start-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                     {search && (
                         <button
                             type="button"
                             onClick={() => setSearch('')}
-                            className="absolute right-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs"
+                            className="absolute end-3 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs"
                         >
                             ✕
                         </button>
@@ -231,7 +233,7 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                                 : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                         }`}
                     >
-                        <span>⚠️ Avec Reliquats Impayés</span>
+                        <span>⚠️ {t('Avec Reliquats Impayés')}</span>
                         <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
                             unpaidOnly ? 'bg-white text-rose-700 font-black' : 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-extrabold'
                         }`}>
@@ -244,23 +246,23 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
             {/* TABLEAU RÉPERTOIRE PATIENTS */}
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden transition-colors duration-200">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                    <table className="w-full text-start text-sm text-slate-600 dark:text-slate-300">
                         <thead className="bg-[#f8fafc] dark:bg-slate-800/80 text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-400 font-black border-b border-slate-200 dark:border-slate-800">
                             <tr>
-                                <th className="px-5 py-3.5">Patient</th>
-                                <th className="px-5 py-3.5">CIN</th>
-                                <th className="px-5 py-3.5">Téléphone</th>
-                                <th className="px-5 py-3.5">Couverture Médicale</th>
-                                <th className="px-5 py-3.5">Alertes Médicales</th>
-                                <th className="px-5 py-3.5">Reliquat Impayé</th>
-                                <th className="px-5 py-3.5 text-right">Actions</th>
+                                <th className="px-5 py-3.5">{t('Patient')}</th>
+                                <th className="px-5 py-3.5">{t('CIN')}</th>
+                                <th className="px-5 py-3.5">{t('Téléphone')}</th>
+                                <th className="px-5 py-3.5">{t('Couverture Médicale')}</th>
+                                <th className="px-5 py-3.5">{t('Alertes Médicales')}</th>
+                                <th className="px-5 py-3.5">{t('Reliquat Impayé')}</th>
+                                <th className="px-5 py-3.5 text-end">{t('Actions')}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                             {patients.data.length === 0 ? (
                                 <tr>
                                     <td colSpan="7" className="px-6 py-12 text-center text-slate-400 dark:text-slate-500 text-xs">
-                                        Aucun dossier patient ne correspond à votre recherche.
+                                        {t('Aucun dossier patient ne correspond à votre recherche.')}
                                     </td>
                                 </tr>
                             ) : (
@@ -279,7 +281,7 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                                                         {patient.first_name} {patient.last_name}
                                                     </div>
                                                     <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
-                                                        {patient.age ? `${patient.age} ans` : 'Âge non renseigné'}
+                                                        {patient.age ? t(':age ans', { age: patient.age }) : t('Âge non renseigné')}
                                                     </div>
                                                 </Link>
                                             </td>
@@ -314,12 +316,12 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                                                 )}
                                                 {patient.insurance_type === 'private' && (
                                                     <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-950/70 text-purple-800 dark:text-purple-300 border border-purple-200/50 dark:border-purple-800/50">
-                                                        Assurance Privée
+                                                        {t('Assurance Privée')}
                                                     </span>
                                                 )}
                                                 {(!patient.insurance_type || patient.insurance_type === 'none') && (
                                                     <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500">
-                                                        Sans couverture
+                                                        {t('Sans couverture')}
                                                     </span>
                                                 )}
                                             </td>
@@ -340,7 +342,7 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                                                         )}
                                                     </div>
                                                 ) : (
-                                                    <span className="text-xs text-slate-400 dark:text-slate-500">Aucune alerte</span>
+                                                    <span className="text-xs text-slate-400 dark:text-slate-500">{t('Aucune alerte')}</span>
                                                 )}
                                             </td>
 
@@ -349,23 +351,23 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                                                 {hasDebt ? (
                                                     <span className="inline-flex items-center gap-1 text-xs font-black text-rose-700 dark:text-rose-200 bg-rose-50 dark:bg-rose-950/60 px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-800/60">
                                                         <span>⚠️</span>
-                                                        <span>{Number(patient.unpaid_balance).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} DH</span>
+                                                        <span>{formatNumber(patient.unpaid_balance)} DH</span>
                                                     </span>
                                                 ) : (
                                                     <span className="text-xs font-bold text-emerald-600 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 rounded-lg">
-                                                        ✓ Réglé (0 DH)
+                                                        ✓ {t('Réglé (0 DH)')}
                                                     </span>
                                                 )}
                                             </td>
 
                                             {/* Actions */}
-                                            <td className="px-5 py-4 text-right whitespace-nowrap">
+                                            <td className="px-5 py-4 text-end whitespace-nowrap">
                                                 <div className="flex items-center justify-end gap-2">
                                                     <Link
                                                         href={route('patients.show', patient.id)}
                                                         className="px-3 py-1.5 rounded-xl bg-[#0f4c5c]/10 dark:bg-cyan-950/40 hover:bg-[#0f4c5c] text-[#0f4c5c] dark:text-cyan-300 hover:text-white dark:hover:text-white text-xs font-bold transition"
                                                     >
-                                                        Consulter Dossier
+                                                        {t('Consulter Dossier')}
                                                     </Link>
 
                                                     {user.is_dentist ? (
@@ -373,14 +375,14 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                                                             type="button"
                                                             onClick={() => handleDeletePatient(patient)}
                                                             className="p-1.5 text-slate-300 dark:text-slate-600 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
-                                                            title="Supprimer (Dentiste)"
+                                                            title={t('Supprimer (Dentiste)')}
                                                         >
                                                             ✕
                                                         </button>
                                                     ) : (
                                                         <span
                                                             className="p-1.5 text-slate-300 dark:text-slate-600 text-xs cursor-not-allowed"
-                                                            title="Action réservée au dentiste"
+                                                            title={t('Action réservée au dentiste')}
                                                         >
                                                             🔒
                                                         </span>
@@ -399,7 +401,11 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                 {patients.links && patients.links.length > 3 && (
                     <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                         <div className="text-xs text-slate-400 dark:text-slate-500">
-                            Affichage de {patients.from || 0} à {patients.to || 0} sur {patients.total} dossiers
+                            {t('Affichage de :from à :to sur :total dossiers', {
+                                from: patients.from || 0,
+                                to: patients.to || 0,
+                                total: patients.total,
+                            })}
                         </div>
                         <div className="flex gap-1">
                             {patients.links.map((link, idx) => (
@@ -431,10 +437,10 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                             </div>
                             <div>
                                 <h2 className="text-base font-black text-[#0f4c5c] dark:text-cyan-300">
-                                    Importer des Patients (CSV)
+                                    {t('Importer des Patients (CSV)')}
                                 </h2>
                                 <p className="text-xs text-slate-400 dark:text-slate-500">
-                                    Ajout par lot dans votre base cabinet
+                                    {t('Ajout par lot dans votre base cabinet')}
                                 </p>
                             </div>
                         </div>
@@ -447,23 +453,27 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                         {/* Avertissement Quota Free */}
                         {quota.is_free && (
                             <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs">
-                                <p className="font-bold">Quota Forfait Gratuit :</p>
+                                <p className="font-bold">{t('Quota Forfait Gratuit :')}</p>
                                 <p className="mt-0.5">
-                                    Votre cabinet a <strong>{quota.count} / {quota.limit} patients</strong>. Le fichier importé ne doit pas dépasser le plafond restant de <strong>{Math.max(0, quota.limit - quota.count)} patient(s)</strong>.
+                                    {t('patients.import_quota_desc', {
+                                        count: quota.count,
+                                        limit: quota.limit,
+                                        remaining: Math.max(0, quota.limit - quota.count),
+                                    })}
                                 </p>
                             </div>
                         )}
 
                         <div>
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                Fichier CSV (.csv) *
+                                {t('Fichier CSV (.csv) *')}
                             </label>
                             <input
                                 type="file"
                                 accept=".csv,.txt"
                                 required
                                 onChange={(e) => setImportData('file', e.target.files[0])}
-                                className="w-full text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0f4c5c] dark:file:bg-[#146c82] file:text-white hover:file:bg-[#0a3540] cursor-pointer"
+                                className="w-full text-xs text-slate-500 dark:text-slate-400 file:me-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0f4c5c] dark:file:bg-[#146c82] file:text-white hover:file:bg-[#0a3540] cursor-pointer"
                             />
                             {importErrors.file && (
                                 <p className="text-xs text-rose-600 mt-1 font-semibold">{importErrors.file}</p>
@@ -471,8 +481,8 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                         </div>
 
                         <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 space-y-2">
-                            <p className="font-bold text-slate-800 dark:text-slate-200">Colonnes acceptées dans l'en-tête CSV :</p>
-                            <p className="font-mono text-[11px] bg-white dark:bg-slate-900 p-2 rounded border border-slate-200 dark:border-slate-700">
+                            <p className="font-bold text-slate-800 dark:text-slate-200">{t("Colonnes acceptées dans l'en-tête CSV :")}</p>
+                            <p className="font-mono text-[11px] bg-white dark:bg-slate-900 p-2 rounded border border-slate-200 dark:border-slate-700" dir="ltr">
                                 first_name, last_name, phone, cin
                             </p>
                             <button
@@ -480,7 +490,7 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                                 onClick={downloadCsvTemplate}
                                 className="text-xs font-bold text-[#2a9d8f] hover:underline flex items-center gap-1"
                             >
-                                <span>📥 Télécharger un modèle CSV exemple</span>
+                                <span>📥 {t('Télécharger un modèle CSV exemple')}</span>
                             </button>
                         </div>
                     </div>
@@ -491,14 +501,14 @@ export default function PatientsIndex({ auth, patients, filters, quota }) {
                             onClick={() => setShowImportModal(false)}
                             className="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"
                         >
-                            Annuler
+                            {t('Annuler')}
                         </button>
                         <button
                             type="submit"
                             disabled={importProcessing}
                             className="px-5 py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#0a3540] dark:bg-[#146c82] dark:hover:bg-[#0f4c5c] text-white font-bold text-xs shadow-md transition"
                         >
-                            {importProcessing ? 'Importation en cours...' : 'Lancer l\'Importation'}
+                            {importProcessing ? t('Importation en cours...') : t("Lancer l'Importation")}
                         </button>
                     </div>
                 </form>

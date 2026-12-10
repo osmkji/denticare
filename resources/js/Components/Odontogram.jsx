@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import useTranslation from '@/Hooks/useTranslation';
 
 // Métadonnées descriptives de chaque dent FDI
 export const TOOTH_NAMES = {
@@ -154,6 +155,7 @@ export const ACT_CONFIG = {
  * Dessin anatomique SVG d'une dent individuelle selon son quadrant et son état
  */
 function ToothSvg({ toothNumber, isUpper, statusInfo, onClick, isSelected }) {
+    const { t } = useTranslation();
     const actType = statusInfo?.act_type || 'healthy';
     const config = ACT_CONFIG[actType] || ACT_CONFIG.healthy;
     const isCompleted = statusInfo?.status === 'completed';
@@ -197,7 +199,7 @@ function ToothSvg({ toothNumber, isUpper, statusInfo, onClick, isSelected }) {
         <button
             type="button"
             onClick={onClick}
-            title={`Dent ${toothNumber} : ${TOOTH_NAMES[toothNumber] || ''} • État : ${config.label}${statusInfo ? ` (${statusInfo.status === 'completed' ? 'Réalisé' : 'À faire'})` : ''}`}
+            title={`${t('Dent')} ${toothNumber} : ${TOOTH_NAMES[toothNumber] ? t(TOOTH_NAMES[toothNumber]) : ''} • ${t('État')} : ${t(config.label)}${statusInfo ? ` (${statusInfo.status === 'completed' ? t('Réalisé') : t('À faire')})` : ''}`}
             className={`group flex flex-col items-center p-1 rounded-xl transition duration-150 relative ${
                 isSelected
                     ? 'ring-2 ring-[#0f4c5c] dark:ring-cyan-400 ring-offset-2 dark:ring-offset-slate-900 bg-slate-100 dark:bg-slate-800 shadow-md scale-105 z-20'
@@ -422,7 +424,7 @@ function ToothSvg({ toothNumber, isUpper, statusInfo, onClick, isSelected }) {
                         className={`absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full border border-white ${
                             isCompleted ? 'bg-emerald-500 shadow-xs' : 'bg-amber-400 animate-pulse'
                         }`}
-                        title={isCompleted ? 'Acte réalisé' : 'À faire (Plan de traitement)'}
+                        title={isCompleted ? t('Acte réalisé') : t('À faire (Plan de traitement)')}
                     />
                 )}
             </div>
@@ -440,6 +442,7 @@ function ToothSvg({ toothNumber, isUpper, statusInfo, onClick, isSelected }) {
 }
 
 export default function Odontogram({ teethStatus = {}, onSelectTooth, selectedTooth = null }) {
+    const { t } = useTranslation();
     // Mode : 'adult' (32 dents) ou 'child' (20 dents temporaires)
     const [dentitionMode, setDentitionMode] = useState('adult');
 
@@ -470,10 +473,10 @@ export default function Odontogram({ teethStatus = {}, onSelectTooth, selectedTo
                     </div>
                     <div>
                         <h2 className="text-base font-black text-[#0f4c5c] dark:text-cyan-300">
-                            Odontogramme Interactif (Schéma Dentaire FDI)
+                            {t('Odontogramme Interactif (Schéma Dentaire FDI)')}
                         </h2>
                         <p className="text-xs text-slate-400 dark:text-slate-500">
-                            Cliquez sur une dent pour diagnostiquer un état ou programmer un acte.
+                            {t('Cliquez sur une dent pour diagnostiquer un état ou programmer un acte.')}
                         </p>
                     </div>
                 </div>
@@ -489,7 +492,7 @@ export default function Odontogram({ teethStatus = {}, onSelectTooth, selectedTo
                                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
                         }`}
                     >
-                        Denture Adulte (32 dents)
+                        {t('Denture Adulte (32 dents)')}
                     </button>
                     <button
                         type="button"
@@ -500,48 +503,48 @@ export default function Odontogram({ teethStatus = {}, onSelectTooth, selectedTo
                                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
                         }`}
                     >
-                        Denture Enfant (20 dents)
+                        {t('Denture Enfant (20 dents)')}
                     </button>
                 </div>
             </div>
 
             {/* Légende Clinique des Couleurs */}
             <div className="my-4 flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                <span className="text-xs font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider mr-1">
-                    Légende :
+                <span className="text-xs font-extrabold text-slate-400 dark:text-slate-500 uppercase tracking-wider me-1">
+                    {t('Légende :')}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/70">
-                    <span className="w-2.5 h-2.5 rounded-full bg-red-500" /> Carie
+                    <span className="w-2.5 h-2.5 rounded-full bg-red-500" /> {t('Carie')}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/70">
-                    <span className="w-2.5 h-2.5 rounded-full bg-blue-500" /> Composite
+                    <span className="w-2.5 h-2.5 rounded-full bg-blue-500" /> {t('Composite')}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70">
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400" /> Endo
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400" /> {t('Endo')}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Couronne
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> {t('Couronne')}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/70">
-                    <span className="w-2.5 h-2.5 rounded-full bg-purple-600" /> Implant
+                    <span className="w-2.5 h-2.5 rounded-full bg-purple-600" /> {t('Implant')}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 border border-gray-300 dark:border-slate-700">
-                    <span className="w-2.5 h-2.5 rounded-full bg-gray-500" /> Absent / Extraction
+                    <span className="w-2.5 h-2.5 rounded-full bg-gray-500" /> {t('Absent / Extraction')}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 text-[#0f4c5c] dark:text-teal-300 border border-teal-200 dark:border-teal-800/70">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#2a9d8f]" /> Détartrage
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#2a9d8f]" /> {t('Détartrage')}
                 </span>
             </div>
 
-            {/* Schéma de l'Odontogramme SVG */}
+            {/* Schéma de l'Odontogramme SVG (direction anatomique FDI toujours LTR) */}
             <div className="bg-[#f8fafc] dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-6 overflow-x-auto">
-                <div className="min-w-[700px] flex flex-col items-center select-none">
+                <div className="min-w-[700px] flex flex-col items-center select-none" dir="ltr">
                     
                     {/* Indicateurs d'orientation (Droite Patient / Gauche Patient) */}
                     <div className="w-full flex justify-between text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 px-6 mb-2">
-                        <span>← Droite Patient (Secteur 1 / 4)</span>
-                        <span className="text-[#0f4c5c] dark:text-cyan-400 font-black">MAXILLAIRE (SUPÉRIEUR)</span>
-                        <span>Gauche Patient (Secteur 2 / 3) →</span>
+                        <span>← {t('Droite Patient (Secteur 1 / 4)')}</span>
+                        <span className="text-[#0f4c5c] dark:text-cyan-400 font-black">{t('MAXILLAIRE (SUPÉRIEUR)')}</span>
+                        <span>{t('Gauche Patient (Secteur 2 / 3)')} →</span>
                     </div>
 
                     {/* ARCADE SUPÉRIEURE (MAXILLAIRE) */}
@@ -561,7 +564,7 @@ export default function Odontogram({ teethStatus = {}, onSelectTooth, selectedTo
                         </div>
 
                         {/* Ligne médiane de séparation */}
-                        <div className="w-0.5 h-16 bg-[#2a9d8f]/40 mx-2 rounded-full" title="Ligne Médiane" />
+                        <div className="w-0.5 h-16 bg-[#2a9d8f]/40 mx-2 rounded-full" title={t('Ligne Médiane')} />
 
                         {/* Cadran Supérieur Gauche */}
                         <div className="flex items-center gap-1">
@@ -595,7 +598,7 @@ export default function Odontogram({ teethStatus = {}, onSelectTooth, selectedTo
                         </div>
 
                         {/* Ligne médiane de séparation */}
-                        <div className="w-0.5 h-16 bg-[#2a9d8f]/40 mx-2 rounded-full" title="Ligne Médiane" />
+                        <div className="w-0.5 h-16 bg-[#2a9d8f]/40 mx-2 rounded-full" title={t('Ligne Médiane')} />
 
                         {/* Cadran Inférieur Gauche */}
                         <div className="flex items-center gap-1">
@@ -613,9 +616,9 @@ export default function Odontogram({ teethStatus = {}, onSelectTooth, selectedTo
                     </div>
 
                     <div className="w-full flex justify-between text-[11px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 px-6 mt-3">
-                        <span>Vestibulaire</span>
-                        <span className="text-[#0f4c5c] dark:text-cyan-400 font-black">MANDIBULE (INFÉRIEUR)</span>
-                        <span>Lingual</span>
+                        <span>{t('Vestibulaire')}</span>
+                        <span className="text-[#0f4c5c] dark:text-cyan-400 font-black">{t('MANDIBULE (INFÉRIEUR)')}</span>
+                        <span>{t('Lingual')}</span>
                     </div>
                 </div>
             </div>

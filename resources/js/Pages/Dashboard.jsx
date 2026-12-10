@@ -2,10 +2,12 @@ import { useState, useEffect } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import UpgradeModal from '@/Components/UpgradeModal';
 import WhatsAppButton from '@/Components/WhatsAppButton';
+import useTranslation from '@/Hooks/useTranslation';
 import { Head, Link, router } from '@inertiajs/react';
 
 // Composant Chronomètre en temps réel calculant les minutes d'attente depuis `arrived_at`
 function WaitingStopwatch({ arrivedAt, status }) {
+    const { t } = useTranslation();
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
     useEffect(() => {
@@ -30,7 +32,7 @@ function WaitingStopwatch({ arrivedAt, status }) {
     if (!arrivedAt) {
         return (
             <span className="text-xs text-slate-400 italic">
-                Non arrivé
+                {t('Non arrivé')}
             </span>
         );
     }
@@ -79,6 +81,7 @@ export default function Dashboard({
     currentCabinet,
     stats,
 }) {
+    const { t, formatDate, formatTime, formatNumber } = useTranslation();
     const user = auth.user;
     const [statusFilter, setStatusFilter] = useState('all');
     const [showUpgradeModal, setShowUpgradeModal] = useState(false);
@@ -110,25 +113,25 @@ export default function Dashboard({
                     <div>
                         <div className="flex items-center gap-2">
                             <span className="text-[11px] font-black uppercase tracking-wider text-[#2a9d8f] dark:text-[#2a9d8f] bg-[#2a9d8f]/10 dark:bg-[#2a9d8f]/20 px-2.5 py-0.5 rounded-full border border-[#2a9d8f]/20 dark:border-[#2a9d8f]/40">
-                                {user.is_dentist ? 'Espace Praticien Dentiste' : 'Espace Assistante & Accueil'}
+                                {user.is_dentist ? t('Espace Praticien Dentiste') : t('Espace Assistante & Accueil')}
                             </span>
                             <span className="text-slate-300 dark:text-slate-700">•</span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Cabinet DentiCare</span>
+                            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{currentCabinet?.name || 'Cabinet DentiCare'}</span>
                         </div>
                         <h1 className="text-2xl font-black text-[#0f4c5c] dark:text-cyan-300 mt-1">
-                            Tableau de Bord & Salle d'Attente
+                            {t("Tableau de Bord & Salle d'Attente")}
                         </h1>
                     </div>
 
                     <div className="flex items-center gap-2.5">
                         <span className="text-xs text-slate-500 dark:text-slate-300 bg-white dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 font-medium shadow-xs">
-                            Aujourd'hui : <strong>{new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</strong>
+                            {t("Aujourd'hui :")} <strong>{formatDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</strong>
                         </span>
                     </div>
                 </div>
             }
         >
-            <Head title="Tableau de Bord & Salle d'Attente - DentiCare" />
+            <Head title={t("Tableau de Bord & Salle d'Attente - DentiCare")} />
 
             <UpgradeModal
                 show={showUpgradeModal}
@@ -141,7 +144,7 @@ export default function Dashboard({
                 <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm relative overflow-hidden group hover:border-[#0f4c5c]/40 dark:hover:border-cyan-500/40 transition-all duration-200">
                     <div className="flex items-center justify-between">
                         <span className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                            Planning du Jour
+                            {t('Planning du Jour')}
                         </span>
                         <div className="w-10 h-10 rounded-xl bg-[#0f4c5c]/10 dark:bg-[#146c82]/30 text-[#0f4c5c] dark:text-cyan-300 flex items-center justify-center font-bold">
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -153,11 +156,11 @@ export default function Dashboard({
                         <span className="text-3xl font-black text-[#0f4c5c] dark:text-cyan-300">
                             {kpis.scheduled_today}
                         </span>
-                        <span className="text-xs font-bold text-slate-400 dark:text-slate-500">rendez-vous prévus</span>
+                        <span className="text-xs font-bold text-slate-400 dark:text-slate-500">{t('rendez-vous prévus')}</span>
                     </div>
                     <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#0f4c5c] dark:bg-cyan-400"></span>
-                        <span>Total des consultations programmées pour aujourd'hui</span>
+                        <span>{t("Total des consultations programmées pour aujourd'hui")}</span>
                     </p>
                 </div>
 
@@ -165,7 +168,7 @@ export default function Dashboard({
                 <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm relative overflow-hidden group hover:border-[#2a9d8f]/40 dark:hover:border-[#2a9d8f]/60 transition-all duration-200">
                     <div className="flex items-center justify-between">
                         <span className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                            Patients Traités
+                            {t('Patients Traités')}
                         </span>
                         <div className="w-10 h-10 rounded-xl bg-[#2a9d8f]/10 dark:bg-[#2a9d8f]/20 text-[#2a9d8f] dark:text-[#2a9d8f] flex items-center justify-center font-bold">
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -177,11 +180,11 @@ export default function Dashboard({
                         <span className="text-3xl font-black text-[#2a9d8f] dark:text-[#2a9d8f]">
                             {kpis.treated_today}
                         </span>
-                        <span className="text-xs font-bold text-slate-400 dark:text-slate-500">soins terminés</span>
+                        <span className="text-xs font-bold text-slate-400 dark:text-slate-500">{t('soins terminés')}</span>
                     </div>
                     <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#2a9d8f]"></span>
-                        <span>Patients passés au fauteuil et validés</span>
+                        <span>{t('Patients passés au fauteuil et validés')}</span>
                     </p>
                 </div>
 
@@ -189,7 +192,7 @@ export default function Dashboard({
                 <div className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm relative overflow-hidden group hover:border-[#2a9d8f]/40 dark:hover:border-emerald-500/40 transition-all duration-200">
                     <div className="flex items-center justify-between">
                         <span className="text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                            Recettes du Jour
+                            {t('Recettes du Jour')}
                         </span>
                         <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold">
                             <span className="font-extrabold text-xs">DH</span>
@@ -202,7 +205,7 @@ export default function Dashboard({
                     </div>
                     <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        <span>Caisse journalière collectée en Dirhams ({kpis.currency})</span>
+                        <span>{t('Caisse journalière collectée en Dirhams (:currency)', { currency: kpis.currency })}</span>
                     </p>
                 </div>
             </div>
@@ -215,14 +218,14 @@ export default function Dashboard({
                         <div className="flex items-center gap-2.5">
                             <div className="w-3 h-3 rounded-full bg-[#2a9d8f] animate-ping" />
                             <h2 className="text-lg font-black text-[#0f4c5c] dark:text-cyan-300">
-                                File d'Attente Interactive & Fauteuil de Soins
+                                {t("File d'Attente Interactive & Fauteuil de Soins")}
                             </h2>
                             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#0f4c5c]/10 dark:bg-[#146c82]/30 text-[#0f4c5c] dark:text-cyan-300">
-                                {todayQueue.length} patient(s)
+                                {t(':count patient(s)', { count: todayQueue.length })}
                             </span>
                         </div>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            Suivi du flux patient en temps réel avec chronomètre d'attente et progression en 1 clic : <strong>En salle d'attente</strong> → <strong>Au fauteuil</strong> → <strong>Terminé</strong>.
+                            {t('dashboard.queue_desc')}
                         </p>
                     </div>
 
@@ -236,7 +239,7 @@ export default function Dashboard({
                                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
-                            Tous ({todayQueue.length})
+                            {t('Tous (:count)', { count: todayQueue.length })}
                         </button>
                         <button
                             onClick={() => setStatusFilter('waiting')}
@@ -246,7 +249,7 @@ export default function Dashboard({
                                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
-                            <span>Attente</span>
+                            <span>{t('Attente')}</span>
                             <span className="bg-white/20 px-1 rounded text-[10px]">{waitingRoomPatients.length}</span>
                         </button>
                         <button
@@ -257,7 +260,7 @@ export default function Dashboard({
                                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
-                            Au Fauteuil ({inChairAppointment ? 1 : 0})
+                            {t('Au Fauteuil (:count)', { count: inChairAppointment ? 1 : 0 })}
                         </button>
                         <button
                             onClick={() => setStatusFilter('completed')}
@@ -267,29 +270,29 @@ export default function Dashboard({
                                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                         >
-                            Terminés ({kpis.treated_today})
+                            {t('Terminés (:count)', { count: kpis.treated_today })}
                         </button>
                     </div>
                 </div>
 
                 {/* Tableau interactif de la File d'attente */}
                 <div className="mt-5 overflow-x-auto">
-                    <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                    <table className="w-full text-start text-sm text-slate-600 dark:text-slate-300">
                         <thead className="bg-[#f8fafc] dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-400 font-extrabold border-b border-slate-200 dark:border-slate-800">
                             <tr>
-                                <th className="px-5 py-3.5">Heure</th>
-                                <th className="px-5 py-3.5">Patient</th>
-                                <th className="px-5 py-3.5">Motif du Soin</th>
-                                <th className="px-5 py-3.5">Statut Actuel</th>
-                                <th className="px-5 py-3.5">Chronomètre d'Attente</th>
-                                <th className="px-5 py-3.5 text-right">Progression 1-Clic</th>
+                                <th className="px-5 py-3.5">{t('Heure')}</th>
+                                <th className="px-5 py-3.5">{t('Patient')}</th>
+                                <th className="px-5 py-3.5">{t('Motif du Soin')}</th>
+                                <th className="px-5 py-3.5">{t('Statut Actuel')}</th>
+                                <th className="px-5 py-3.5">{t("Chronomètre d'Attente")}</th>
+                                <th className="px-5 py-3.5 text-end">{t('Progression 1-Clic')}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                             {filteredQueue.length === 0 ? (
                                 <tr>
                                     <td colSpan="6" className="px-6 py-12 text-center text-slate-400 dark:text-slate-500 text-xs">
-                                        Aucun patient dans cette vue pour le moment.
+                                        {t('Aucun patient dans cette vue pour le moment.')}
                                     </td>
                                 </tr>
                             ) : (
@@ -313,7 +316,7 @@ export default function Dashboard({
                                             {/* Heure prévue */}
                                             <td className="px-5 py-4 whitespace-nowrap">
                                                 <div className="font-mono font-bold text-xs text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-lg inline-block border border-slate-200/60 dark:border-slate-700">
-                                                    {new Date(apt.scheduled_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                                                    {formatTime(apt.scheduled_at)}
                                                 </div>
                                                 <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
                                                     {apt.duration_minutes} min
@@ -329,10 +332,10 @@ export default function Dashboard({
                                                     {apt.patient.first_name} {apt.patient.last_name}
                                                 </Link>
                                                 <div className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 flex items-center gap-2">
-                                                    <span>{apt.patient.phone || 'Sans tél'}</span>
+                                                    <span>{apt.patient.phone || t('Sans tél')}</span>
                                                     {apt.patient.allergies && (
                                                         <span className="text-[10px] font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 px-1.5 py-0.2 rounded border border-rose-200 dark:border-rose-800/80">
-                                                            ⚠️ Allergie
+                                                            ⚠️ {t('Allergie')}
                                                         </span>
                                                     )}
                                                 </div>
@@ -344,7 +347,7 @@ export default function Dashboard({
                                                     {apt.motif || apt.reason}
                                                 </div>
                                                 <div className="text-[11px] text-slate-400 dark:text-slate-500">
-                                                    Dr. {apt.dentist?.name || 'Dr. Sophie Martin'}
+                                                    {apt.dentist?.name || 'Dr. Sophie Martin'}
                                                 </div>
                                             </td>
 
@@ -353,32 +356,32 @@ export default function Dashboard({
                                                 {isWaiting && (
                                                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800">
                                                         <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
-                                                        <span>En salle d'attente</span>
+                                                        <span>{t("En salle d'attente")}</span>
                                                     </span>
                                                 )}
                                                 {isInChair && (
                                                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-[#2a9d8f] text-white shadow-xs">
-                                                        <span>🦷 Au fauteuil</span>
+                                                        <span>🦷 {t('Au fauteuil')}</span>
                                                     </span>
                                                 )}
                                                 {isCompleted && (
                                                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                                                        <span>✓ Terminé</span>
+                                                        <span>✓ {t('Terminé')}</span>
                                                     </span>
                                                 )}
                                                 {isScheduled && (
                                                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                                                        <span>Programmé</span>
+                                                        <span>{t('Programmé')}</span>
                                                     </span>
                                                 )}
                                                 {apt.status === 'no_show' && (
                                                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
-                                                        <span>Absent (No-show)</span>
+                                                        <span>{t('Absent (No-show)')}</span>
                                                     </span>
                                                 )}
                                                 {apt.status === 'cancelled' && (
                                                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border dark:border-slate-700">
-                                                        <span>Annulé</span>
+                                                        <span>{t('Annulé')}</span>
                                                     </span>
                                                 )}
                                             </td>
@@ -392,7 +395,7 @@ export default function Dashboard({
                                             </td>
 
                                             {/* Bouton d'action rapide en 1 clic pour faire avancer le patient */}
-                                            <td className="px-5 py-4 text-right whitespace-nowrap">
+                                            <td className="px-5 py-4 text-end whitespace-nowrap">
                                                 <div className="flex items-center justify-end gap-2">
                                                     {/* Rappel WhatsApp Marocain (wa.me/2126...) */}
                                                     <WhatsAppButton
@@ -409,10 +412,9 @@ export default function Dashboard({
                                                             type="button"
                                                             onClick={() => updatePatientStatus(apt.id, 'waiting')}
                                                             className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5"
-                                                            title="Enregistrer l'arrivée et démarrer le chronomètre"
                                                         >
-                                                            <span>Marquer Arrivé</span>
-                                                            <span>→</span>
+                                                            <span>{t('Marquer Arrivé')}</span>
+                                                            <span className="rtl:rotate-180 inline-block">→</span>
                                                         </button>
                                                     )}
 
@@ -422,10 +424,9 @@ export default function Dashboard({
                                                             type="button"
                                                             onClick={() => updatePatientStatus(apt.id, 'in_chair')}
                                                             className="px-3.5 py-1.5 rounded-xl bg-[#2a9d8f] hover:bg-[#21867a] text-white font-black text-xs shadow-md shadow-[#2a9d8f]/25 transition flex items-center gap-1.5"
-                                                            title="Installer le patient au fauteuil de soins"
                                                         >
-                                                            <span>Au Fauteuil</span>
-                                                            <span>→</span>
+                                                            <span>{t('Au Fauteuil')}</span>
+                                                            <span className="rtl:rotate-180 inline-block">→</span>
                                                         </button>
                                                     )}
 
@@ -435,9 +436,8 @@ export default function Dashboard({
                                                             type="button"
                                                             onClick={() => updatePatientStatus(apt.id, 'completed')}
                                                             className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md shadow-emerald-600/25 transition flex items-center gap-1.5"
-                                                            title="Fin de consultation"
                                                         >
-                                                            <span>Marquer Terminé ✓</span>
+                                                            <span>{t('Marquer Terminé')} ✓</span>
                                                         </button>
                                                     )}
 
@@ -447,9 +447,8 @@ export default function Dashboard({
                                                             type="button"
                                                             onClick={() => updatePatientStatus(apt.id, 'in_chair')}
                                                             className="text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 px-2 py-1"
-                                                            title="Repasser au fauteuil"
                                                         >
-                                                            ↩ Rouvrir
+                                                            ↩ {t('Rouvrir')}
                                                         </button>
                                                     )}
 
@@ -458,9 +457,8 @@ export default function Dashboard({
                                                             type="button"
                                                             onClick={() => updatePatientStatus(apt.id, 'no_show')}
                                                             className="text-xs font-semibold text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 px-2 py-1"
-                                                            title="Marquer comme absent"
                                                         >
-                                                            Absent
+                                                            {t('Absent')}
                                                         </button>
                                                     )}
                                                 </div>
@@ -484,7 +482,7 @@ export default function Dashboard({
                                 🦷
                             </div>
                             <h2 className="text-base font-black text-[#0f4c5c] dark:text-cyan-300">
-                                Fauteuil de Soins Actif
+                                {t('Fauteuil de Soins Actif')}
                             </h2>
                         </div>
                         <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
@@ -492,7 +490,7 @@ export default function Dashboard({
                                 ? 'bg-[#2a9d8f] text-white'
                                 : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
                         }`}>
-                            {inChairAppointment ? 'En Consultation' : 'Fauteuil Libre'}
+                            {inChairAppointment ? t('En Consultation') : t('Fauteuil Libre')}
                         </span>
                     </div>
 
@@ -502,13 +500,13 @@ export default function Dashboard({
                                 <div className="flex items-start justify-between">
                                     <div>
                                         <p className="text-xs uppercase font-extrabold tracking-wider text-[#2a9d8f]">
-                                            Patient en cours de traitement
+                                            {t('Patient en cours de traitement')}
                                         </p>
                                         <h3 className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
                                             {inChairAppointment.patient.first_name} {inChairAppointment.patient.last_name}
                                         </h3>
                                         <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 font-medium">
-                                            Motif : {inChairAppointment.motif || inChairAppointment.reason}
+                                            {t('Motif :')} {inChairAppointment.motif || inChairAppointment.reason}
                                         </p>
                                         <div className="mt-3 flex items-center gap-3">
                                             <WaitingStopwatch
@@ -516,7 +514,7 @@ export default function Dashboard({
                                                 status="in_chair"
                                             />
                                             <span className="text-xs text-slate-400 dark:text-slate-400">
-                                                Praticien : Dr. {inChairAppointment.dentist?.name || 'Dr. Sophie Martin'}
+                                                {t('Praticien :')} {inChairAppointment.dentist?.name || 'Dr. Sophie Martin'}
                                             </span>
                                         </div>
                                     </div>
@@ -526,13 +524,13 @@ export default function Dashboard({
                                         onClick={() => updatePatientStatus(inChairAppointment.id, 'completed')}
                                         className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md transition"
                                     >
-                                        Terminer le Soin ✓
+                                        {t('Terminer le Soin')} ✓
                                     </button>
                                 </div>
                             </div>
                         ) : (
                             <div className="py-8 text-center text-slate-400 dark:text-slate-500 text-xs">
-                                Aucun patient n'est actuellement installé au fauteuil.
+                                {t("Aucun patient n'est actuellement installé au fauteuil.")}
                                 {waitingRoomPatients.length > 0 && (
                                     <div className="mt-2">
                                         <button
@@ -540,7 +538,10 @@ export default function Dashboard({
                                             onClick={() => updatePatientStatus(waitingRoomPatients[0].id, 'in_chair')}
                                             className="px-4 py-2 rounded-xl bg-[#2a9d8f] text-white font-bold text-xs shadow-sm hover:bg-[#21867a] transition"
                                         >
-                                            Faire entrer {waitingRoomPatients[0].patient.first_name} {waitingRoomPatients[0].patient.last_name} au fauteuil →
+                                            {t('Faire entrer :name au fauteuil', {
+                                                name: `${waitingRoomPatients[0].patient.first_name} ${waitingRoomPatients[0].patient.last_name}`,
+                                            })}{' '}
+                                            <span className="rtl:rotate-180 inline-block">→</span>
                                         </button>
                                     </div>
                                 )}
@@ -557,18 +558,18 @@ export default function Dashboard({
                                 💳
                             </div>
                             <h2 className="text-base font-black text-[#0f4c5c] dark:text-cyan-300">
-                                Encaissements du Jour ({kpis.currency})
+                                {t('Encaissements du Jour (:currency)', { currency: kpis.currency })}
                             </h2>
                         </div>
                         <span className="text-xs font-black text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
-                            Total : {kpis.revenue_today_formatted}
+                            {t('Total :')} {kpis.revenue_today_formatted}
                         </span>
                     </div>
 
                     <div className="mt-4 space-y-2.5">
                         {todayPayments.length === 0 ? (
                             <div className="py-8 text-center text-slate-400 dark:text-slate-500 text-xs">
-                                Aucun encaissement enregistré aujourd'hui.
+                                {t("Aucun encaissement enregistré aujourd'hui.")}
                             </div>
                         ) : (
                             todayPayments.slice(0, 4).map((pmt) => (
@@ -577,12 +578,12 @@ export default function Dashboard({
                                         <span className="font-bold text-slate-900 dark:text-white">
                                             {pmt.patient.first_name} {pmt.patient.last_name}
                                         </span>
-                                        <span className="text-slate-400 dark:text-slate-500 ml-2 font-mono uppercase text-[10px]">
+                                        <span className="text-slate-400 dark:text-slate-500 ms-2 font-mono uppercase text-[10px]">
                                             ({pmt.payment_method})
                                         </span>
                                     </div>
                                     <span className="font-black text-emerald-700 dark:text-emerald-300">
-                                        +{Number(pmt.amount).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} {kpis.currency}
+                                        +{formatNumber(pmt.amount)} {kpis.currency}
                                     </span>
                                 </div>
                             ))
@@ -592,9 +593,10 @@ export default function Dashboard({
                     <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
                         <Link
                             href={route('payments.index')}
-                            className="text-xs font-bold text-[#0f4c5c] dark:text-cyan-400 hover:text-[#2a9d8f] transition"
+                            className="text-xs font-bold text-[#0f4c5c] dark:text-cyan-400 hover:text-[#2a9d8f] transition flex items-center gap-1"
                         >
-                            Accéder à la Facturation Complète →
+                            <span>{t('Accéder à la Facturation Complète')}</span>
+                            <span className="rtl:rotate-180 inline-block">→</span>
                         </Link>
                     </div>
                 </div>

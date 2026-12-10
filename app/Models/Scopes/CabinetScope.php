@@ -17,6 +17,16 @@ class CabinetScope implements Scope
      */
     public static function currentCabinetId(): ?int
     {
+        if (Tenant::$runAsDepth > 0 && app()->bound('current_tenant')) {
+            $tenant = app('current_tenant');
+            if ($tenant instanceof Tenant) {
+                return (int) $tenant->id;
+            }
+            if (is_numeric($tenant)) {
+                return (int) $tenant;
+            }
+        }
+
         if (Auth::check() && Auth::user()?->tenant_id) {
             $tenantId = (int) Auth::user()->tenant_id;
             $activeTenant = app()->bound('current_tenant') ? app('current_tenant') : null;

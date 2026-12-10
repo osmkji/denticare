@@ -67,12 +67,14 @@ class HandleInertiaRequests extends Middleware
                             'view_daily_cash' => true,
                             'view_global_revenue' => true,
                             'view_clinical_notes' => true,
+                            'can_view_accounting' => true,
                         ]
                         : ($user->permissions ?? \App\Models\User::defaultAssistantPermissions()),
                     'can_delete_patient' => $user->canDeletePatient(),
                     'can_modify_validated_act' => $user->canModifyValidatedAct(),
                     'can_view_global_revenue' => $user->canViewGlobalRevenue(),
                     'can_view_daily_cash' => $user->canViewDailyCash(),
+                    'can_view_accounting' => $user->canViewAccounting(),
                 ] : null,
                 'cabinet' => $cabinet ? [
                     'id' => $cabinet->id,
@@ -106,6 +108,7 @@ class HandleInertiaRequests extends Middleware
                     'can_add_team_member' => $cabinet->canAddTeamMember(),
                     'can_export_mutual_forms' => $cabinet->canExportMutualForms(),
                     'can_view_global_stats' => $cabinet->canViewGlobalStats(),
+                    'can_view_accounting' => $cabinet->canViewAccounting(),
                     'can_manage_lab_orders' => $cabinet->canManageLabOrders(),
                     'can_use_ai_assistant' => $cabinet->canUseAiAssistant(),
                     'max_monthly_ai_messages' => $cabinet->maxMonthlyAiMessages(),

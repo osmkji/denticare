@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import AppointmentModal from '@/Components/AppointmentModal';
 import WhatsAppButton from '@/Components/WhatsAppButton';
+import useTranslation from '@/Hooks/useTranslation';
 import { Head, router } from '@inertiajs/react';
 
 export default function AppointmentsIndex({
@@ -15,6 +16,7 @@ export default function AppointmentsIndex({
     patients = [],
     dentists = [],
 }) {
+    const { t, formatDate, intlLocale } = useTranslation();
     const user = auth.user;
     const [viewMode, setViewMode] = useState(initialViewMode); // 'week', 'day', 'list'
     const [selectedDate, setSelectedDate] = useState(currentDate || new Date().toISOString().split('T')[0]);
@@ -53,7 +55,7 @@ export default function AppointmentsIndex({
         const monday = new Date(base.setDate(diff));
 
         const days = [];
-        const dayLabels = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+        const dayLabels = [t('Lundi'), t('Mardi'), t('Mercredi'), t('Jeudi'), t('Vendredi'), t('Samedi')];
 
         for (let i = 0; i < 6; i++) {
             const d = new Date(monday);
@@ -64,12 +66,12 @@ export default function AppointmentsIndex({
                 dateStr,
                 dayName: dayLabels[i],
                 dayNumber: d.getDate(),
-                monthName: d.toLocaleDateString('fr-FR', { month: 'short' }),
+                monthName: d.toLocaleDateString(intlLocale, { month: 'short' }),
                 isToday,
             });
         }
         return days;
-    }, [selectedDate]);
+    }, [selectedDate, intlLocale, t]);
 
     // Navigation de date
     const navigateDate = (deltaDays) => {
@@ -124,7 +126,7 @@ export default function AppointmentsIndex({
     };
 
     const handleDelete = (id) => {
-        if (confirm('Confirmez-vous la suppression de ce rendez-vous ?')) {
+        if (confirm(t('Confirmez-vous la suppression de ce rendez-vous ?'))) {
             router.delete(route('appointments.destroy', id), { preserveScroll: true });
         }
     };
@@ -132,39 +134,39 @@ export default function AppointmentsIndex({
     // Configuration des styles et badges de statut
     const statusConfig = {
         scheduled: {
-            label: 'Programmé',
+            label: t('Programmé'),
             badge: 'bg-blue-100 dark:bg-blue-950/70 text-blue-900 dark:text-blue-200 border-blue-200 dark:border-blue-800',
-            cardBg: 'bg-blue-50/90 dark:bg-blue-950/40 border-l-4 border-blue-500 text-blue-950 dark:text-blue-100 hover:bg-blue-100/90 dark:hover:bg-blue-900/40',
+            cardBg: 'bg-blue-50/90 dark:bg-blue-950/40 border-s-4 border-blue-500 text-blue-950 dark:text-blue-100 hover:bg-blue-100/90 dark:hover:bg-blue-900/40',
             dot: 'bg-blue-500',
         },
         waiting: {
-            label: 'En Salle d\'attente',
+            label: t("En salle d'attente"),
             badge: 'bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border-amber-200 dark:border-amber-800',
-            cardBg: 'bg-amber-50/90 dark:bg-amber-950/40 border-l-4 border-amber-500 text-amber-950 dark:text-amber-100 hover:bg-amber-100/90 dark:hover:bg-amber-900/40',
+            cardBg: 'bg-amber-50/90 dark:bg-amber-950/40 border-s-4 border-amber-500 text-amber-950 dark:text-amber-100 hover:bg-amber-100/90 dark:hover:bg-amber-900/40',
             dot: 'bg-amber-500',
         },
         in_chair: {
-            label: 'Au Fauteuil',
+            label: t('Au Fauteuil'),
             badge: 'bg-[#2a9d8f]/20 dark:bg-[#2a9d8f]/30 text-[#0f4c5c] dark:text-teal-200 border-[#2a9d8f]/30 dark:border-[#2a9d8f]/50',
-            cardBg: 'bg-teal-50/95 dark:bg-teal-950/40 border-l-4 border-[#2a9d8f] text-[#0f4c5c] dark:text-teal-100 hover:bg-teal-100/90 dark:hover:bg-teal-900/40',
+            cardBg: 'bg-teal-50/95 dark:bg-teal-950/40 border-s-4 border-[#2a9d8f] text-[#0f4c5c] dark:text-teal-100 hover:bg-teal-100/90 dark:hover:bg-teal-900/40',
             dot: 'bg-[#2a9d8f]',
         },
         completed: {
-            label: 'Terminé',
+            label: t('Terminé'),
             badge: 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800',
-            cardBg: 'bg-emerald-50/90 dark:bg-emerald-950/40 border-l-4 border-emerald-500 text-emerald-950 dark:text-emerald-100 hover:bg-emerald-100/90 dark:hover:bg-emerald-900/40',
+            cardBg: 'bg-emerald-50/90 dark:bg-emerald-950/40 border-s-4 border-emerald-500 text-emerald-950 dark:text-emerald-100 hover:bg-emerald-100/90 dark:hover:bg-emerald-900/40',
             dot: 'bg-emerald-500',
         },
         cancelled: {
-            label: 'Annulé',
+            label: t('Annulé'),
             badge: 'bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-800',
-            cardBg: 'bg-rose-50/80 dark:bg-rose-950/40 border-l-4 border-rose-400 text-rose-900 dark:text-rose-200 line-through opacity-60',
+            cardBg: 'bg-rose-50/80 dark:bg-rose-950/40 border-s-4 border-rose-400 text-rose-900 dark:text-rose-200 line-through opacity-60',
             dot: 'bg-rose-500',
         },
         no_show: {
-            label: 'Absent (No-show)',
+            label: t('Absent (No-show)'),
             badge: 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-700',
-            cardBg: 'bg-slate-100 dark:bg-slate-800/60 border-l-4 border-slate-400 text-slate-700 dark:text-slate-300 opacity-70',
+            cardBg: 'bg-slate-100 dark:bg-slate-800/60 border-s-4 border-slate-400 text-slate-700 dark:text-slate-300 opacity-70',
             dot: 'bg-slate-400',
         },
     };
@@ -183,7 +185,7 @@ export default function AppointmentsIndex({
 
     return (
         <AuthenticatedLayout>
-            <Head title="Agenda & Prise de Rendez-vous - DentiCare" />
+            <Head title={t('Agenda & Prise de Rendez-vous - DentiCare')} />
 
             {/* BARRE SUPÉRIEURE DE L'AGENDA */}
             <div className="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-colors duration-200">
@@ -192,13 +194,13 @@ export default function AppointmentsIndex({
                     <div>
                         <div className="flex items-center gap-2">
                             <span className="text-[11px] font-black uppercase tracking-wider text-[#2a9d8f] dark:text-[#2a9d8f] bg-[#2a9d8f]/10 dark:bg-[#2a9d8f]/20 px-2.5 py-0.5 rounded-full border border-[#2a9d8f]/20 dark:border-[#2a9d8f]/40">
-                                Planning Médical & WhatsApp
+                                {t('Planning Médical & WhatsApp')}
                             </span>
                             <span className="text-xs text-slate-400 dark:text-slate-600">•</span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Cabinet DentiCare</span>
+                            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">{auth?.cabinet?.name || 'Cabinet DentiCare'}</span>
                         </div>
                         <h1 className="text-2xl font-black text-[#0f4c5c] dark:text-cyan-300 mt-1">
-                            Agenda & Prise de Rendez-vous
+                            {t('Agenda & Prise de Rendez-vous')}
                         </h1>
                     </div>
 
@@ -208,30 +210,30 @@ export default function AppointmentsIndex({
                             type="button"
                             onClick={() => navigateDate(viewMode === 'day' ? -1 : -7)}
                             className="w-8 h-8 rounded-xl bg-white dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 flex items-center justify-center font-bold text-xs transition shadow-xs"
-                            title="Période précédente"
+                            title={t('Période précédente')}
                         >
-                            ←
+                            <span className="rtl:rotate-180 inline-block">←</span>
                         </button>
                         <button
                             type="button"
                             onClick={goToToday}
                             className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-[#0f4c5c] dark:text-cyan-300 font-black text-xs transition shadow-xs"
                         >
-                            Aujourd'hui
+                            {t("Aujourd'hui")}
                         </button>
                         <button
                             type="button"
                             onClick={() => navigateDate(viewMode === 'day' ? 1 : 7)}
                             className="w-8 h-8 rounded-xl bg-white dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 flex items-center justify-center font-bold text-xs transition shadow-xs"
-                            title="Période suivante"
+                            title={t('Période suivante')}
                         >
-                            →
+                            <span className="rtl:rotate-180 inline-block">→</span>
                         </button>
                         <input
                             type="date"
                             value={selectedDate}
                             onChange={handleDateInputChange}
-                            className="text-xs font-bold rounded-xl border-slate-200 dark:border-slate-700 focus:border-[#2a9d8f] focus:ring-[#2a9d8f] py-1 px-2.5 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-200 ml-1"
+                            className="text-xs font-bold rounded-xl border-slate-200 dark:border-slate-700 focus:border-[#2a9d8f] focus:ring-[#2a9d8f] py-1 px-2.5 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-200 ms-1"
                         />
                     </div>
                 </div>
@@ -249,7 +251,7 @@ export default function AppointmentsIndex({
                             }`}
                         >
                             <span>📅</span>
-                            <span>Semaine</span>
+                            <span>{t('Semaine')}</span>
                         </button>
                         <button
                             type="button"
@@ -261,7 +263,7 @@ export default function AppointmentsIndex({
                             }`}
                         >
                             <span>☀️</span>
-                            <span>Jour</span>
+                            <span>{t('Jour')}</span>
                         </button>
                         <button
                             type="button"
@@ -273,7 +275,7 @@ export default function AppointmentsIndex({
                             }`}
                         >
                             <span>📋</span>
-                            <span>Liste</span>
+                            <span>{t('Liste')}</span>
                         </button>
                     </div>
 
@@ -286,7 +288,7 @@ export default function AppointmentsIndex({
                         }}
                         className="px-4 py-2.5 rounded-2xl bg-[#0f4c5c] hover:bg-[#0f4c5c]/90 dark:bg-[#146c82] dark:hover:bg-[#0f4c5c] text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2"
                     >
-                        <span>+ Nouveau RDV</span>
+                        <span>+ {t('Nouveau RDV')}</span>
                     </button>
                 </div>
             </div>
@@ -298,11 +300,11 @@ export default function AppointmentsIndex({
                         <div className="flex items-center gap-2.5">
                             <span className="w-2.5 h-2.5 rounded-full bg-[#2a9d8f] animate-ping" />
                             <h2 className="text-sm font-black uppercase tracking-wider text-white">
-                                Salle d'Attente Interactive ({waitingRoom.length} au cabinet)
+                                {t("Salle d'Attente Interactive (:count au cabinet)", { count: waitingRoom.length })}
                             </h2>
                         </div>
                         <span className="text-xs text-[#2a9d8f] font-bold">
-                            Chronomètre d'attente actif
+                            {t("Chronomètre d'attente actif")}
                         </span>
                     </div>
 
@@ -324,7 +326,7 @@ export default function AppointmentsIndex({
                                                     : 'bg-amber-400 text-amber-950'
                                             }`}
                                         >
-                                            {apt.status === 'in_chair' ? 'Au Fauteuil' : 'En Attente'}
+                                            {apt.status === 'in_chair' ? t('Au Fauteuil') : t('En Attente')}
                                         </span>
                                     </div>
                                     <p className="text-[11px] text-white/80 mt-1 truncate">{apt.motif}</p>
@@ -345,7 +347,7 @@ export default function AppointmentsIndex({
                                             onClick={() => updateStatus(apt.id, 'in_chair')}
                                             className="flex-1 py-1 px-2 rounded-xl bg-[#2a9d8f] hover:bg-[#21867a] text-white text-[11px] font-black transition text-center"
                                         >
-                                            Fauteuil →
+                                            {t('Fauteuil')} <span className="rtl:rotate-180 inline-block">→</span>
                                         </button>
                                     ) : (
                                         <button
@@ -353,7 +355,7 @@ export default function AppointmentsIndex({
                                             onClick={() => updateStatus(apt.id, 'completed')}
                                             className="flex-1 py-1 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black transition text-center"
                                         >
-                                            Terminer ✓
+                                            {t('Terminer')} ✓
                                         </button>
                                     )}
                                 </div>
@@ -369,22 +371,25 @@ export default function AppointmentsIndex({
                     {/* Légende de la semaine */}
                     <div className="p-4 px-6 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
                         <div className="font-extrabold text-[#0f4c5c] dark:text-cyan-300">
-                            Semaine du {weekDays[0]?.dayNumber} {weekDays[0]?.monthName} au {weekDays[5]?.dayNumber} {weekDays[5]?.monthName}
+                            {t('Semaine du :start au :end', {
+                                start: `${weekDays[0]?.dayNumber} ${weekDays[0]?.monthName}`,
+                                end: `${weekDays[5]?.dayNumber} ${weekDays[5]?.monthName}`,
+                            })}
                         </div>
 
                         {/* Légende des statuts */}
                         <div className="flex items-center gap-3 flex-wrap text-[11px] font-bold text-slate-600 dark:text-slate-300">
                             <span className="flex items-center gap-1.5">
-                                <span className="w-2.5 h-2.5 rounded-full bg-blue-500" /> Programmé
+                                <span className="w-2.5 h-2.5 rounded-full bg-blue-500" /> {t('Programmé')}
                             </span>
                             <span className="flex items-center gap-1.5">
-                                <span className="w-2.5 h-2.5 rounded-full bg-amber-400" /> En attente
+                                <span className="w-2.5 h-2.5 rounded-full bg-amber-400" /> {t('En attente')}
                             </span>
                             <span className="flex items-center gap-1.5">
-                                <span className="w-2.5 h-2.5 rounded-full bg-[#2a9d8f]" /> Au fauteuil
+                                <span className="w-2.5 h-2.5 rounded-full bg-[#2a9d8f]" /> {t('Au fauteuil')}
                             </span>
                             <span className="flex items-center gap-1.5">
-                                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Terminé
+                                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> {t('Terminé')}
                             </span>
                         </div>
                     </div>
@@ -394,13 +399,13 @@ export default function AppointmentsIndex({
                         <div className="min-w-[950px]">
                             {/* En-tête des colonnes jours */}
                             <div className="grid grid-cols-7 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/80 text-center">
-                                <div className="p-3 text-[11px] font-black uppercase text-slate-400 dark:text-slate-500 border-r border-slate-200 dark:border-slate-800">
-                                    Heure
+                                <div className="p-3 text-[11px] font-black uppercase text-slate-400 dark:text-slate-500 border-e border-slate-200 dark:border-slate-800">
+                                    {t('Heure')}
                                 </div>
                                 {weekDays.map((day) => (
                                     <div
                                         key={day.dateStr}
-                                        className={`p-3 border-r border-slate-200 dark:border-slate-800 last:border-r-0 ${
+                                        className={`p-3 border-e border-slate-200 dark:border-slate-800 last:border-e-0 ${
                                             day.isToday ? 'bg-[#0f4c5c]/10 dark:bg-cyan-950/40 text-[#0f4c5c] dark:text-cyan-300' : 'text-slate-700 dark:text-slate-300'
                                         }`}
                                     >
@@ -421,7 +426,7 @@ export default function AppointmentsIndex({
                                 {timeSlots.map((time) => (
                                     <div key={time} className="grid grid-cols-7 min-h-[58px]">
                                         {/* Colonne horaire */}
-                                        <div className="p-2 border-r border-slate-200 dark:border-slate-800 text-center text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500 bg-slate-50/30 dark:bg-slate-900/40 flex items-start justify-center pt-2.5">
+                                        <div className="p-2 border-e border-slate-200 dark:border-slate-800 text-center text-[11px] font-mono font-bold text-slate-400 dark:text-slate-500 bg-slate-50/30 dark:bg-slate-900/40 flex items-start justify-center pt-2.5">
                                             {time}
                                         </div>
 
@@ -438,12 +443,12 @@ export default function AppointmentsIndex({
                                                 <div
                                                     key={day.dateStr + time}
                                                     onClick={() => openCreateAtSlot(day.dateStr, time)}
-                                                    className="p-1 border-r border-slate-100 dark:border-slate-800/80 last:border-r-0 hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors relative cursor-pointer group"
+                                                    className="p-1 border-e border-slate-100 dark:border-slate-800/80 last:border-e-0 hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors relative cursor-pointer group"
                                                 >
                                                     {/* Bouton d'ajout fantôme au survol du créneau */}
                                                     {slotAppointments.length === 0 && (
                                                         <span className="opacity-0 group-hover:opacity-100 transition-opacity absolute inset-0 flex items-center justify-center text-[11px] font-bold text-slate-400 dark:text-slate-500">
-                                                            + RDV
+                                                            {t('+ RDV')}
                                                         </span>
                                                     )}
 
@@ -494,7 +499,7 @@ export default function AppointmentsIndex({
                                                                             onClick={() => updateStatus(apt.id, 'waiting')}
                                                                             className="font-black text-amber-700 hover:underline"
                                                                         >
-                                                                            Arrivé →
+                                                                            {t('Arrivé')} <span className="rtl:rotate-180 inline-block">→</span>
                                                                         </button>
                                                                     )}
                                                                     {apt.status === 'waiting' && (
@@ -503,7 +508,7 @@ export default function AppointmentsIndex({
                                                                             onClick={() => updateStatus(apt.id, 'in_chair')}
                                                                             className="font-black text-[#0f4c5c] hover:underline"
                                                                         >
-                                                                            Fauteuil →
+                                                                            {t('Fauteuil')} <span className="rtl:rotate-180 inline-block">→</span>
                                                                         </button>
                                                                     )}
                                                                     {apt.status === 'in_chair' && (
@@ -512,7 +517,7 @@ export default function AppointmentsIndex({
                                                                             onClick={() => updateStatus(apt.id, 'completed')}
                                                                             className="font-black text-emerald-700 hover:underline"
                                                                         >
-                                                                            Terminer ✓
+                                                                            {t('Terminer')} ✓
                                                                         </button>
                                                                     )}
                                                                 </div>
@@ -536,10 +541,12 @@ export default function AppointmentsIndex({
                     <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                         <div>
                             <h2 className="text-base font-black text-[#0f4c5c] dark:text-cyan-300">
-                                Programme du {new Date(selectedDate).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                                {t('Programme du :date', {
+                                    date: formatDate(selectedDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+                                })}
                             </h2>
                             <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
-                                Créneaux consultatoires de 08h30 à 19h00
+                                {t('Créneaux consultatoires de 08h30 à 19h00')}
                             </p>
                         </div>
                     </div>
@@ -563,9 +570,9 @@ export default function AppointmentsIndex({
                                             <button
                                                 type="button"
                                                 onClick={() => openCreateAtSlot(selectedDate, time)}
-                                                className="w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 hover:border-[#2a9d8f] hover:text-[#2a9d8f] hover:bg-[#2a9d8f]/5 text-xs font-bold transition text-left"
+                                                className="w-full py-2.5 px-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 hover:border-[#2a9d8f] hover:text-[#2a9d8f] hover:bg-[#2a9d8f]/5 text-xs font-bold transition text-start"
                                             >
-                                                + Créneau disponible (Cliquer pour réserver à {time})
+                                                {t('+ Créneau disponible (Cliquer pour réserver à :time)', { time })}
                                             </button>
                                         ) : (
                                             <div className="space-y-2">
@@ -615,7 +622,7 @@ export default function AppointmentsIndex({
                                                                         onClick={() => updateStatus(apt.id, 'waiting')}
                                                                         className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition"
                                                                     >
-                                                                        Marquer Arrivé
+                                                                        {t('Marquer Arrivé')}
                                                                     </button>
                                                                 )}
                                                                 {apt.status === 'waiting' && (
@@ -624,7 +631,7 @@ export default function AppointmentsIndex({
                                                                         onClick={() => updateStatus(apt.id, 'in_chair')}
                                                                         className="px-3 py-1.5 rounded-xl bg-[#2a9d8f] hover:bg-[#21867a] text-white font-bold text-xs transition"
                                                                     >
-                                                                        Au Fauteuil →
+                                                                        {t('Au Fauteuil')} <span className="rtl:rotate-180 inline-block">→</span>
                                                                     </button>
                                                                 )}
                                                                 {apt.status === 'in_chair' && (
@@ -633,7 +640,7 @@ export default function AppointmentsIndex({
                                                                         onClick={() => updateStatus(apt.id, 'completed')}
                                                                         className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition"
                                                                     >
-                                                                        Terminer ✓
+                                                                        {t('Terminer')} ✓
                                                                     </button>
                                                                 )}
 
@@ -641,7 +648,7 @@ export default function AppointmentsIndex({
                                                                     type="button"
                                                                     onClick={() => handleDelete(apt.id)}
                                                                     className="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 flex items-center justify-center transition"
-                                                                    title="Supprimer ce rendez-vous"
+                                                                    title={t('Supprimer ce rendez-vous')}
                                                                 >
                                                                     ✕
                                                                 </button>
@@ -669,7 +676,7 @@ export default function AppointmentsIndex({
                                 type="text"
                                 value={listSearch}
                                 onChange={(e) => setListSearch(e.target.value)}
-                                placeholder="Filtrer par patient, motif..."
+                                placeholder={t('Filtrer par patient, motif...')}
                                 className="text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 focus:border-[#2a9d8f] focus:ring-[#2a9d8f] w-64"
                             />
                         </div>
@@ -686,7 +693,7 @@ export default function AppointmentsIndex({
                                             : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                                     }`}
                                 >
-                                    {st === 'all' ? 'Tous' : statusConfig[st]?.label || st}
+                                    {st === 'all' ? t('Tous') : statusConfig[st]?.label || st}
                                 </button>
                             ))}
                         </div>
@@ -694,24 +701,24 @@ export default function AppointmentsIndex({
 
                     {/* Table Liste */}
                     <div className="overflow-x-auto mt-4">
-                        <table className="w-full text-left text-xs">
+                        <table className="w-full text-start text-xs">
                             <thead>
                                 <tr className="border-b border-slate-100 dark:border-slate-800 text-[11px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-wider">
-                                    <th className="py-3 px-3">Date & Heure</th>
-                                    <th className="py-3 px-3">Patient</th>
-                                    <th className="py-3 px-3">Motif</th>
-                                    <th className="py-3 px-3">Durée</th>
-                                    <th className="py-3 px-3">Praticien</th>
-                                    <th className="py-3 px-3 text-center">Rappel WhatsApp</th>
-                                    <th className="py-3 px-3 text-center">Statut</th>
-                                    <th className="py-3 px-3 text-right">Actions</th>
+                                    <th className="py-3 px-3">{t('Date & Heure')}</th>
+                                    <th className="py-3 px-3">{t('Patient')}</th>
+                                    <th className="py-3 px-3">{t('Motif')}</th>
+                                    <th className="py-3 px-3">{t('Durée')}</th>
+                                    <th className="py-3 px-3">{t('Praticien')}</th>
+                                    <th className="py-3 px-3 text-center">{t('Rappel WhatsApp')}</th>
+                                    <th className="py-3 px-3 text-center">{t('Statut')}</th>
+                                    <th className="py-3 px-3 text-end">{t('Actions')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                                 {filteredListAppointments.length === 0 ? (
                                     <tr>
                                         <td colSpan="8" className="py-8 text-center text-slate-400 dark:text-slate-500 font-medium">
-                                            Aucun rendez-vous ne correspond aux critères.
+                                            {t('Aucun rendez-vous ne correspond aux critères.')}
                                         </td>
                                     </tr>
                                 ) : (
@@ -720,14 +727,14 @@ export default function AppointmentsIndex({
                                         return (
                                             <tr key={apt.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
                                                 <td className="py-3.5 px-3 whitespace-nowrap font-mono font-bold text-slate-800 dark:text-slate-200">
-                                                    {new Date(apt.scheduled_at).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })} à {new Date(apt.scheduled_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                                                    {formatDate(apt.scheduled_at, { day: '2-digit', month: '2-digit' })} • {new Date(apt.scheduled_at).toLocaleTimeString(intlLocale, { hour: '2-digit', minute: '2-digit' })}
                                                 </td>
                                                 <td className="py-3.5 px-3">
                                                     <span className="font-extrabold text-slate-900 dark:text-white block">
                                                         {apt.patient?.first_name} {apt.patient?.last_name}
                                                     </span>
                                                     <span className="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
-                                                        {apt.patient?.phone || 'Pas de tél'}
+                                                        {apt.patient?.phone || t('Pas de tél')}
                                                     </span>
                                                 </td>
                                                 <td className="py-3.5 px-3 font-semibold text-slate-700 dark:text-slate-300">
@@ -737,7 +744,7 @@ export default function AppointmentsIndex({
                                                     {apt.duration_minutes} min
                                                 </td>
                                                 <td className="py-3.5 px-3 text-slate-700 dark:text-slate-300 font-medium whitespace-nowrap">
-                                                    Dr. {apt.dentist?.name || 'Sophie Martin'}
+                                                    {apt.dentist?.name || 'Dr. Sophie Martin'}
                                                 </td>
                                                 <td className="py-3.5 px-3 text-center whitespace-nowrap">
                                                     <WhatsAppButton
@@ -754,7 +761,7 @@ export default function AppointmentsIndex({
                                                         {conf.label}
                                                     </span>
                                                 </td>
-                                                <td className="py-3.5 px-3 text-right whitespace-nowrap">
+                                                <td className="py-3.5 px-3 text-end whitespace-nowrap">
                                                     <div className="flex items-center justify-end gap-1.5">
                                                         {apt.status === 'scheduled' && (
                                                             <button
@@ -762,7 +769,7 @@ export default function AppointmentsIndex({
                                                                 onClick={() => updateStatus(apt.id, 'waiting')}
                                                                 className="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold text-[11px] hover:bg-amber-600 transition"
                                                             >
-                                                                Arrivé
+                                                                {t('Arrivé')}
                                                             </button>
                                                         )}
                                                         {apt.status === 'waiting' && (
@@ -771,7 +778,7 @@ export default function AppointmentsIndex({
                                                                 onClick={() => updateStatus(apt.id, 'in_chair')}
                                                                 className="px-2.5 py-1 rounded-lg bg-[#2a9d8f] text-white font-bold text-[11px] hover:bg-[#21867a] transition"
                                                             >
-                                                                Fauteuil →
+                                                                {t('Fauteuil')} <span className="rtl:rotate-180 inline-block">→</span>
                                                             </button>
                                                         )}
                                                         {apt.status === 'in_chair' && (
@@ -780,14 +787,14 @@ export default function AppointmentsIndex({
                                                                 onClick={() => updateStatus(apt.id, 'completed')}
                                                                 className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[11px] hover:bg-emerald-700 transition"
                                                             >
-                                                                Terminer ✓
+                                                                {t('Terminer')} ✓
                                                             </button>
                                                         )}
                                                         <button
                                                             type="button"
                                                             onClick={() => handleDelete(apt.id)}
                                                             className="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 flex items-center justify-center transition"
-                                                            title="Supprimer"
+                                                            title={t('Supprimer')}
                                                         >
                                                             ✕
                                                         </button>

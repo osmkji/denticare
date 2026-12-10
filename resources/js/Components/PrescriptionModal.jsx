@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Modal from '@/Components/Modal';
-import { useForm, router } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
+import useTranslation from '@/Hooks/useTranslation';
 
 export default function PrescriptionModal({
     show,
@@ -8,6 +9,7 @@ export default function PrescriptionModal({
     patient,
     medications = [],
 }) {
+    const { t } = useTranslation();
     const [selectedTemplate, setSelectedTemplate] = useState(null);
 
     const defaultMedications = medications.length > 0 ? medications : [
@@ -100,7 +102,7 @@ export default function PrescriptionModal({
                 posology: '1 comprimé toutes les 6 heures en cas de douleur (max 3g/jour)',
             },
         ],
-        notes: 'Traitement à débuter immédiatement.',
+        notes: t('Traitement à débuter immédiatement.'),
     });
 
     const applyTemplate = (tpl) => {
@@ -160,10 +162,10 @@ export default function PrescriptionModal({
                         </div>
                         <div>
                             <h2 className="text-base font-black text-[#0f4c5c] dark:text-white">
-                                Nouvelle Ordonnance Médicale (Format A5)
+                                {t('Nouvelle Ordonnance Médicale (Format A5)')}
                             </h2>
                             <p className="text-xs text-slate-400">
-                                Patient : {patient.full_name} • Prescription conforme
+                                {t('Patient')} : {patient.full_name} • {t('Prescription conforme')}
                             </p>
                         </div>
                     </div>
@@ -181,7 +183,7 @@ export default function PrescriptionModal({
                     {/* Modèles types d'ordonnances (1 clic) */}
                     <div>
                         <label className="block text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                            Modèles types d'ordonnance rapide :
+                            {t("Modèles types d'ordonnance rapide :")}
                         </label>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             {templates.map((tpl) => (
@@ -189,7 +191,7 @@ export default function PrescriptionModal({
                                     key={tpl.id}
                                     type="button"
                                     onClick={() => applyTemplate(tpl)}
-                                    className={`p-3 rounded-2xl border text-left transition flex items-center justify-between ${
+                                    className={`p-3 rounded-2xl border text-start transition flex items-center justify-between ${
                                         selectedTemplate === tpl.id
                                             ? 'ring-2 ring-[#0f4c5c] dark:ring-[#2a9d8f] bg-slate-50 dark:bg-slate-800/80 border-slate-300 dark:border-slate-700 shadow-xs'
                                             : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 bg-white dark:bg-slate-900'
@@ -199,14 +201,14 @@ export default function PrescriptionModal({
                                         <span className="text-lg">{tpl.icon}</span>
                                         <div>
                                             <span className="font-extrabold text-xs text-slate-900 dark:text-white block">
-                                                {tpl.title}
+                                                {t(tpl.title)}
                                             </span>
                                             <span className="text-[10px] text-slate-400">
-                                                {tpl.items.length} médicaments pré-configurés
+                                                {tpl.items.length} {t('médicaments pré-configurés')}
                                             </span>
                                         </div>
                                     </div>
-                                    <span className="text-xs text-[#2a9d8f] font-bold">Appliquer →</span>
+                                    <span className="text-xs text-[#2a9d8f] font-bold">{t('Appliquer')} <span className="inline-block rtl:rotate-180">→</span></span>
                                 </button>
                             ))}
                         </div>
@@ -215,7 +217,7 @@ export default function PrescriptionModal({
                     {/* Catalogue des médicaments dentaires au Maroc (Ajout rapide en 1 clic) */}
                     <div>
                         <label className="block text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-                            Ajouter un médicament du catalogue national :
+                            {t('Ajouter un médicament du catalogue national :')}
                         </label>
                         <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-slate-50 dark:bg-slate-805 bg-slate-100/50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-800">
                             {defaultMedications.map((m) => (
@@ -236,7 +238,7 @@ export default function PrescriptionModal({
                     <div>
                         <div className="flex items-center justify-between mb-2">
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                                Médicaments prescrits sur l'ordonnance ({data.items.length}) *
+                                {t("Médicaments prescrits sur l'ordonnance")} ({data.items.length}) *
                             </label>
                             <button
                                 type="button"
@@ -248,11 +250,11 @@ export default function PrescriptionModal({
                                 }
                                 className="text-xs font-bold text-[#2a9d8f] hover:underline"
                             >
-                                + Ajouter une ligne
+                                + {t('Ajouter une ligne')}
                             </button>
                         </div>
 
-                        <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+                        <div className="space-y-2.5 max-h-56 overflow-y-auto pe-1">
                             {data.items.map((item, idx) => (
                                 <div
                                     key={idx}
@@ -267,7 +269,7 @@ export default function PrescriptionModal({
                                             required
                                             value={item.name}
                                             onChange={(e) => updateItem(idx, 'name', e.target.value)}
-                                            placeholder="Nom du médicament & dosage (Ex: Amoxicilline 1g)"
+                                            placeholder={t('Nom du médicament & dosage (Ex: Amoxicilline 1g)')}
                                             className="w-full text-xs font-extrabold rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
                                         />
                                         <input
@@ -275,7 +277,7 @@ export default function PrescriptionModal({
                                             required
                                             value={item.posology}
                                             onChange={(e) => updateItem(idx, 'posology', e.target.value)}
-                                            placeholder="Posologie & durée (Ex: 1 cp matin et soir pendant 6 jours)"
+                                            placeholder={t('Posologie & durée (Ex: 1 cp matin et soir pendant 6 jours)')}
                                             className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
                                         />
                                     </div>
@@ -283,7 +285,7 @@ export default function PrescriptionModal({
                                         type="button"
                                         onClick={() => removeMedication(idx)}
                                         className="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center justify-center transition shrink-0 mt-1"
-                                        title="Retirer ce médicament"
+                                        title={t('Retirer ce médicament')}
                                     >
                                         ✕
                                     </button>
@@ -296,20 +298,20 @@ export default function PrescriptionModal({
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="sm:col-span-2">
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                Recommandations & Conseils
+                                {t('Recommandations & Conseils')}
                             </label>
                             <input
                                 type="text"
                                 value={data.notes}
                                 onChange={(e) => setData('notes', e.target.value)}
-                                placeholder="Conseils post-opératoires, précautions..."
+                                placeholder={t('Conseils post-opératoires, précautions...')}
                                 className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-white focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
                             />
                         </div>
 
                         <div>
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                Date de prescription
+                                {t('Date de prescription')}
                             </label>
                             <input
                                 type="date"
@@ -329,14 +331,14 @@ export default function PrescriptionModal({
                         onClick={onClose}
                         className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold text-xs transition"
                     >
-                        Annuler
+                        {t('Annuler')}
                     </button>
                     <button
                         type="submit"
                         disabled={processing || data.items.length === 0}
                         className="px-5 py-2.5 rounded-xl bg-[#0f4c5c] dark:bg-[#146c82] hover:bg-[#0f4c5c]/90 dark:hover:bg-[#146c82]/90 text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2"
                     >
-                        <span>🖨️ Générer l'Ordonnance A5</span>
+                        <span>🖨️ {t("Générer l'Ordonnance A5")}</span>
                     </button>
                 </div>
             </form>

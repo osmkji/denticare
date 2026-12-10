@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import Modal from '@/Components/Modal';
 import { useForm, router } from '@inertiajs/react';
 import { TOOTH_NAMES, ACT_CONFIG } from './Odontogram';
+import useTranslation from '@/Hooks/useTranslation';
 
 export default function ToothActionModal({
     show,
@@ -12,13 +13,14 @@ export default function ToothActionModal({
     toothActs = [],
     user,
 }) {
-    const toothName = TOOTH_NAMES[toothNumber] || `Dent #${toothNumber}`;
+    const { t, formatDate, formatNumber } = useTranslation();
+    const toothName = TOOTH_NAMES[toothNumber] ? t(TOOTH_NAMES[toothNumber]) : t('Dent #:number', { number: toothNumber });
     const [selectedActType, setSelectedActType] = useState('caries');
 
     const { data, setData, post, processing, reset, errors } = useForm({
         tooth_number: toothNumber || '',
         act_type: 'caries',
-        description: ACT_CONFIG.caries.defaultTitle,
+        description: t(ACT_CONFIG.caries.defaultTitle),
         price: ACT_CONFIG.caries.defaultPrice,
         status: 'planned',
         clinical_notes: '',
@@ -40,7 +42,7 @@ export default function ToothActionModal({
         setData((prev) => ({
             ...prev,
             act_type: typeKey,
-            description: config.defaultTitle,
+            description: t(config.defaultTitle),
             price: config.defaultPrice,
         }));
     };
@@ -58,7 +60,7 @@ export default function ToothActionModal({
 
     const handleToggleStatus = (act) => {
         if (!user.is_dentist && act.status === 'completed') {
-            alert("Interdiction : Seul le chirurgien-dentiste peut modifier un acte clinique déjà réalisé.");
+            alert(t("Interdiction : Seul le chirurgien-dentiste peut modifier un acte clinique déjà réalisé."));
             return;
         }
 
@@ -69,11 +71,11 @@ export default function ToothActionModal({
 
     const handleDeleteAct = (act) => {
         if (!user.is_dentist) {
-            alert("Interdiction : Seul le chirurgien-dentiste peut supprimer un acte du dossier clinique.");
+            alert(t("Interdiction : Seul le chirurgien-dentiste peut supprimer un acte du dossier clinique."));
             return;
         }
 
-        if (confirm(`Supprimer l'acte « ${act.description} » sur la dent ${act.tooth_number} ?`)) {
+        if (confirm(t("Supprimer l'acte « :description » sur la dent :tooth ?", { description: act.description, tooth: act.tooth_number }))) {
             router.delete(route('dental-acts.destroy', act.id), {
                 preserveScroll: true,
             });
@@ -93,16 +95,16 @@ export default function ToothActionModal({
                         </div>
                         <div>
                             <span className="text-[11px] font-black uppercase tracking-wider text-[#2a9d8f]">
-                                Dossier Clinique • Odontogramme
+                                {t('Dossier Clinique • Odontogramme')}
                             </span>
                             <h2 className="text-lg font-black text-[#0f4c5c] dark:text-cyan-300">
-                                Dent #{toothNumber} : {toothName}
+                                {t('Dent #:number', { number: toothNumber })} : {toothName}
                             </h2>
                             {currentStatus && (
                                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
-                                    <span className="font-bold text-slate-700 dark:text-slate-300">État actuel :</span>
+                                    <span className="font-bold text-slate-700 dark:text-slate-300">{t('État actuel :')}</span>
                                     <span className="font-extrabold capitalize text-slate-900 dark:text-white">
-                                        {ACT_CONFIG[currentStatus.act_type]?.label || currentStatus.act_type}
+                                        {ACT_CONFIG[currentStatus.act_type]?.label ? t(ACT_CONFIG[currentStatus.act_type].label) : currentStatus.act_type}
                                     </span>
                                     <span>•</span>
                                     <span className={`px-2 py-0.2 rounded-full text-[10px] font-black ${
@@ -110,7 +112,7 @@ export default function ToothActionModal({
                                             ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300'
                                             : 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300'
                                     }`}>
-                                        {currentStatus.status === 'completed' ? 'Réalisé' : 'À faire'}
+                                        {currentStatus.status === 'completed' ? t('Réalisé') : t('À faire')}
                                     </span>
                                 </p>
                             )}
@@ -131,7 +133,7 @@ export default function ToothActionModal({
                     {/* Choix de l'état / type d'acte avec boutons colorés */}
                     <div>
                         <label className="block text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                            Sélectionner le diagnostic ou l'acte dentaire :
+                            {t("Sélectionner le diagnostic ou l'acte dentaire :")}
                         </label>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                             {actKeys.map((key) => {
@@ -142,7 +144,7 @@ export default function ToothActionModal({
                                         key={key}
                                         type="button"
                                         onClick={() => handleSelectType(key)}
-                                        className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-bold transition text-left ${
+                                        className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-bold transition text-start ${
                                             isSelected
                                                 ? 'ring-2 ring-[#0f4c5c] dark:ring-cyan-400 ring-offset-1 dark:ring-offset-slate-900 bg-slate-50 dark:bg-slate-800 border-slate-400 dark:border-slate-600 text-slate-900 dark:text-white shadow-xs'
                                                 : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
@@ -152,7 +154,7 @@ export default function ToothActionModal({
                                             className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/10 shadow-xs"
                                             style={{ backgroundColor: config.color }}
                                         />
-                                        <span className="truncate">{config.label}</span>
+                                        <span className="truncate">{t(config.label)}</span>
                                     </button>
                                 );
                             })}
@@ -163,7 +165,7 @@ export default function ToothActionModal({
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="sm:col-span-2">
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                Libellé de l'acte / Soin *
+                                {t("Libellé de l'acte / Soin")} *
                             </label>
                             <input
                                 type="text"
@@ -171,7 +173,7 @@ export default function ToothActionModal({
                                 value={data.description}
                                 onChange={(e) => setData('description', e.target.value)}
                                 className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
-                                placeholder="Ex: Obturation composite 2 faces"
+                                placeholder={t('Ex: Obturation composite 2 faces')}
                             />
                             {errors.description && (
                                 <p className="text-red-500 text-[11px] mt-1">{errors.description}</p>
@@ -180,7 +182,7 @@ export default function ToothActionModal({
 
                         <div>
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                Tarif prévu (DH) *
+                                {t('Tarif prévu (DH)')} *
                             </label>
                             <div className="relative">
                                 <input
@@ -190,10 +192,10 @@ export default function ToothActionModal({
                                     required
                                     value={data.price}
                                     onChange={(e) => setData('price', e.target.value)}
-                                    className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-[#2a9d8f] focus:ring-[#2a9d8f] pr-10 font-bold"
+                                    className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-[#2a9d8f] focus:ring-[#2a9d8f] pe-10 font-bold"
                                 />
-                                <span className="absolute right-3 top-2.5 text-xs font-bold text-slate-400">
-                                    DH
+                                <span className="absolute end-3 top-2.5 text-xs font-bold text-slate-400">
+                                    {t('DH')}
                                 </span>
                             </div>
                             {errors.price && (
@@ -206,7 +208,7 @@ export default function ToothActionModal({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                Statut de l'acte
+                                {t("Statut de l'acte")}
                             </label>
                             <div className="grid grid-cols-2 gap-2">
                                 <button
@@ -218,7 +220,7 @@ export default function ToothActionModal({
                                             : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                                     }`}
                                 >
-                                    À faire (Plan)
+                                    {t('À faire (Plan)')}
                                 </button>
                                 <button
                                     type="button"
@@ -229,7 +231,7 @@ export default function ToothActionModal({
                                             : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                                     }`}
                                 >
-                                    Réalisé
+                                    {t('Réalisé')}
                                 </button>
                             </div>
                         </div>
@@ -237,7 +239,7 @@ export default function ToothActionModal({
                         {data.status === 'completed' && (
                             <div>
                                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                                    Date de réalisation
+                                    {t('Date de réalisation')}
                                 </label>
                                 <input
                                     type="date"
@@ -252,14 +254,14 @@ export default function ToothActionModal({
                     {/* Notes Cliniques */}
                     <div>
                         <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                            Notes cliniques & observations
+                            {t('Notes cliniques & observations')}
                         </label>
                         <textarea
                             rows="2"
                             value={data.clinical_notes}
                             onChange={(e) => setData('clinical_notes', e.target.value)}
                             className="w-full text-xs rounded-xl border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:border-[#2a9d8f] focus:ring-[#2a9d8f]"
-                            placeholder="Observations au fauteuil, profondeur de la lésion, matériaux utilisés..."
+                            placeholder={t('Observations au fauteuil, profondeur de la lésion, matériaux utilisés...')}
                         />
                     </div>
 
@@ -270,16 +272,16 @@ export default function ToothActionModal({
                             onClick={onClose}
                             className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold text-xs transition"
                         >
-                            Annuler
+                            {t('Annuler')}
                         </button>
                         <button
                             type="submit"
                             disabled={processing}
                             className="px-5 py-2.5 rounded-xl bg-[#0f4c5c] hover:bg-[#0f4c5c]/90 dark:bg-[#146c82] dark:hover:bg-[#0f4c5c] text-white font-bold text-xs shadow-md shadow-[#0f4c5c]/20 transition flex items-center gap-2"
                         >
-                            <span>+ Ajouter au Plan de Traitement</span>
+                            <span>+ {t('Ajouter au Plan de Traitement')}</span>
                             <span className="font-mono bg-white/20 px-2 py-0.5 rounded text-[11px]">
-                                {data.price || 0} DH
+                                {data.price || 0} {t('DH')}
                             </span>
                         </button>
                     </div>
@@ -289,9 +291,9 @@ export default function ToothActionModal({
                 {toothActs.length > 0 && (
                     <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
                         <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-                            Historique des actes sur la Dent #{toothNumber} ({toothActs.length}) :
+                            {t('Historique des actes sur la Dent #:number (:count) :', { number: toothNumber, count: toothActs.length })}
                         </h3>
-                        <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                        <div className="space-y-2 max-h-48 overflow-y-auto pe-1">
                             {toothActs.map((act) => (
                                 <div
                                     key={act.id}
@@ -305,7 +307,7 @@ export default function ToothActionModal({
                                             />
                                             <span className="font-black text-slate-900 dark:text-white">{act.description}</span>
                                             <span className="font-bold text-[#0f4c5c] dark:text-cyan-300 font-mono">
-                                                {Number(act.price).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} DH
+                                                {formatNumber(act.price)} {t('DH')}
                                             </span>
                                         </div>
                                         {act.clinical_notes && (
@@ -315,8 +317,8 @@ export default function ToothActionModal({
                                         )}
                                         <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
                                             {act.performed_at
-                                                ? `Réalisé le ${new Date(act.performed_at).toLocaleDateString('fr-FR')}`
-                                                : 'Planifié dans le plan de traitement'}
+                                                ? t('Réalisé le :date', { date: formatDate(act.performed_at) })
+                                                : t('Planifié dans le plan de traitement')}
                                         </p>
                                     </div>
 
@@ -331,11 +333,11 @@ export default function ToothActionModal({
                                             }`}
                                             title={
                                                 act.status === 'completed'
-                                                    ? 'Cliquez pour remettre en À faire'
-                                                    : 'Cliquez pour marquer Réalisé'
+                                                    ? t('Cliquez pour remettre en À faire')
+                                                    : t('Cliquez pour marquer Réalisé')
                                             }
                                         >
-                                            {act.status === 'completed' ? '✓ Réalisé' : 'À faire'}
+                                            {act.status === 'completed' ? `✓ ${t('Réalisé')}` : t('À faire')}
                                         </button>
 
                                         {user.is_dentist && (
@@ -343,7 +345,7 @@ export default function ToothActionModal({
                                                 type="button"
                                                 onClick={() => handleDeleteAct(act)}
                                                 className="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-950/50 flex items-center justify-center transition"
-                                                title="Supprimer cet acte"
+                                                title={t('Supprimer cet acte')}
                                             >
                                                 ✕
                                             </button>

@@ -22,6 +22,11 @@ class Tenant extends Model
      */
     public static bool $autoProvision = true;
 
+    /**
+     * Profondeur d'exécution imbriquée de Tenant::runAs() pour prioriser le contexte explicite sur Auth.
+     */
+    public static int $runAsDepth = 0;
+
     protected $fillable = [
         'name',
         'slug',
@@ -98,10 +103,13 @@ class Tenant extends Model
         TenantDatabaseManager::ensureTestingCentralPdoSynced();
         $tenantModel = $cabinet instanceof self ? $cabinet : static::findOrFail($cabinet);
         $manager->switchToTenant($tenantModel);
+        static::$runAsDepth++;
 
         try {
             return $callback();
         } finally {
+            static::$runAsDepth = max(0, static::$runAsDepth - 1);
+
             if ($previousTenant instanceof self) {
                 $manager->switchToTenant($previousTenant);
             } else {
@@ -133,6 +141,11 @@ class Tenant extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class, 'cabinet_id');
+    }
+
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expense::class, 'cabinet_id');
     }
 
     public function chatConversations(): HasMany
@@ -195,6 +208,11 @@ class Tenant extends Model
     public function canViewGlobalStats(): bool
     {
         return PlanLimits::canViewGlobalStats($this->effectivePlan());
+    }
+
+    public function canViewAccounting(): bool
+    {
+        return PlanLimits::canViewAccounting($this->effectivePlan());
     }
 
     public function canManageLabOrders(): bool
