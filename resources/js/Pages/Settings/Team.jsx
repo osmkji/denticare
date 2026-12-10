@@ -28,6 +28,7 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
             view_global_revenue: false,
             view_clinical_notes: false,
             can_view_accounting: false,
+            can_manage_stock: false,
         },
     });
 
@@ -96,6 +97,13 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
             icon: '💰',
             recommended: false,
             warning: 'Accès financier restreint à la caisse',
+        },
+        {
+            key: 'can_manage_stock',
+            title: 'Gestion de Stock & Consommables',
+            desc: 'Consulter l\'inventaire, enregistrer les entrées/sorties rapides (-1) et suivre les alertes de stock bas et péremption.',
+            icon: '📦',
+            recommended: true,
         },
     ];
 
@@ -256,10 +264,10 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                         {t('Formule actuelle :')}
                                     </span>
                                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider border ${quota.is_clinic
-                                            ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800'
-                                            : quota.is_pro
-                                                ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                                                : 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                                        ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800'
+                                        : quota.is_pro
+                                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                                            : 'bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
                                         }`}>
                                         {t('Forfait :plan', { plan: quota.plan?.toUpperCase() })}
                                     </span>
@@ -284,8 +292,8 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                 <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden">
                                     <div
                                         className={`h-2.5 rounded-full transition-all duration-500 ${!quota.can_add_member && !quota.is_clinic
-                                                ? 'bg-amber-500'
-                                                : 'bg-[#2a9d8f]'
+                                            ? 'bg-amber-500'
+                                            : 'bg-[#2a9d8f]'
                                             }`}
                                         style={{
                                             width: quota.max_users
@@ -372,8 +380,8 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                     {/* Infos Profil */}
                                     <div className="flex items-center gap-4">
                                         <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg shrink-0 shadow-xs ${isDentist
-                                                ? 'bg-[#0f4c5c] dark:bg-[#146c82] text-white'
-                                                : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
+                                            ? 'bg-[#0f4c5c] dark:bg-[#146c82] text-white'
+                                            : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
                                             }`}>
                                             {isDentist ? '🩺' : '👩‍⚕️'}
                                         </div>
@@ -386,16 +394,16 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
 
                                                 {/* Badge Rôle */}
                                                 <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${isDentist
-                                                        ? 'bg-teal-50 dark:bg-teal-950/60 text-[#0f4c5c] dark:text-teal-300 border-teal-200 dark:border-teal-800'
-                                                        : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
+                                                    ? 'bg-teal-50 dark:bg-teal-950/60 text-[#0f4c5c] dark:text-teal-300 border-teal-200 dark:border-teal-800'
+                                                    : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
                                                     }`}>
                                                     {isDentist ? t('Chirurgien-Dentiste') : t('Assistante Dentaire')}
                                                 </span>
 
                                                 {/* Badge Statut */}
                                                 <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full border ${member.is_active
-                                                        ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                                                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                                                    ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
                                                     }`}>
                                                     <span className={`w-1.5 h-1.5 rounded-full ${member.is_active ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
                                                     <span>{member.is_active ? t('Compte Actif') : t('Compte Suspendu')}</span>
@@ -440,8 +448,8 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                                     type="button"
                                                     onClick={() => handleToggleActiveQuick(member)}
                                                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${member.is_active
-                                                            ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100'
-                                                            : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
+                                                        ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100'
+                                                        : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
                                                         }`}
                                                 >
                                                     <span>{member.is_active ? `⏸️ ${t('Suspendre')}` : `▶️ ${t('Réactiver')}`}</span>
@@ -605,8 +613,8 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                     <label
                                         key={item.key}
                                         className={`p-3 rounded-2xl border transition-all flex items-start justify-between gap-3 cursor-pointer select-none ${isChecked
-                                                ? 'bg-slate-50 dark:bg-slate-800/80 border-slate-300 dark:border-slate-700 shadow-xs'
-                                                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50/50'
+                                            ? 'bg-slate-50 dark:bg-slate-800/80 border-slate-300 dark:border-slate-700 shadow-xs'
+                                            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50/50'
                                             }`}
                                     >
                                         <div className="flex items-start gap-3">
@@ -714,8 +722,8 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                     type="button"
                                     onClick={() => editForm.setData('is_active', !editForm.data.is_active)}
                                     className={`px-3 py-1.5 rounded-xl font-bold text-xs transition border ${editForm.data.is_active
-                                            ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                                            : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+                                        ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                                        : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
                                         }`}
                                 >
                                     {editForm.data.is_active ? `✓ ${t('Actif')}` : `⏸️ ${t('Suspendu')}`}
@@ -730,8 +738,8 @@ export default function TeamIndex({ auth, members = [], quota = {} }) {
                                         <label
                                             key={item.key}
                                             className={`p-3 rounded-2xl border transition-all flex items-start justify-between gap-3 cursor-pointer select-none ${isChecked
-                                                    ? 'bg-slate-50 dark:bg-slate-800/80 border-slate-300 dark:border-slate-700 shadow-xs'
-                                                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50/50'
+                                                ? 'bg-slate-50 dark:bg-slate-800/80 border-slate-300 dark:border-slate-700 shadow-xs'
+                                                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50/50'
                                                 }`}
                                         >
                                             <div className="flex items-start gap-3">

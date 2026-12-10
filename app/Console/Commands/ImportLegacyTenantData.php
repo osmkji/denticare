@@ -41,6 +41,8 @@ class ImportLegacyTenantData extends Command
         'chat_conversations',
         'chat_messages',
         'expenses',
+        'stock_items',
+        'stock_movements',
     ];
 
     public function handle(TenantDatabaseManager $manager): int

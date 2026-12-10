@@ -32,13 +32,38 @@ class TenantDatabaseManager
     private static ?string $testingBlankPath = null;
 
     /**
+     * Cache des bases tenants déjà vérifiées à jour dans ce processus PHP.
+     *
+     * @var array<string, bool>
+     */
+    private static array $verifiedTargets = [];
+
+    /**
+     * Cache des noms de migrations métier attendues dans chaque base tenant.
+     *
+     * @var array<int, string>|null
+     */
+    private static ?array $expectedMigrationNames = null;
+
+    /**
+     * Empêche toute récursion pendant l'auto-migration d'un tenant.
+     */
+    private static bool $isAutoMigrating = false;
+
+    /**
      * Réinitialise l'ID de session de test et nettoie les fichiers SQLite temporaires.
      */
     public static function resetTestingEnvironment(): void
     {
         Tenant::$runAsDepth = 0;
+        self::$verifiedTargets = [];
         self::cleanupTestingDatabases();
         self::$testingRunId = uniqid('run_', true);
+    }
+
+    public static function clearVerifiedTargetsCache(): void
+    {
+        self::$verifiedTargets = [];
     }
 
     /**
@@ -46,6 +71,7 @@ class TenantDatabaseManager
      */
     public static function cleanupTestingDatabases(): void
     {
+        self::$verifiedTargets = [];
         DB::purge('tenant');
 
         foreach (self::$testingTenantFiles as $file) {
@@ -242,6 +268,59 @@ class TenantDatabaseManager
 
         app()->instance('current_tenant', $tenant);
         app()->instance('current_cabinet', $tenant);
+
+        $this->ensureTenantSchemaUpToDate($target);
+    }
+
+    /**
+     * Vérifie que la base tenant possède bien toutes les migrations métier récentes
+     * (évite l'erreur "no such table" lorsqu'une migration est ajoutée après création du cabinet).
+     */
+    protected function ensureTenantSchemaUpToDate(string $target): void
+    {
+        if (self::$isAutoMigrating || isset(self::$verifiedTargets[$target])) {
+            return;
+        }
+
+        if (self::$expectedMigrationNames === null) {
+            $files = glob(database_path('migrations/tenant/*.php')) ?: [];
+            self::$expectedMigrationNames = array_map(
+                fn (string $path) => pathinfo($path, PATHINFO_FILENAME),
+                $files
+            );
+        }
+
+        $expected = self::$expectedMigrationNames;
+        if (empty($expected)) {
+            self::$verifiedTargets[$target] = true;
+            return;
+        }
+
+        try {
+            $applied = DB::connection('tenant')
+                ->table('migrations')
+                ->whereIn('migration', $expected)
+                ->count();
+
+            if ($applied < count($expected)) {
+                self::$isAutoMigrating = true;
+                try {
+                    $this->runTenantMigrations();
+                } finally {
+                    self::$isAutoMigrating = false;
+                }
+            }
+
+            self::$verifiedTargets[$target] = true;
+        } catch (\Throwable) {
+            self::$isAutoMigrating = true;
+            try {
+                $this->runTenantMigrations();
+                self::$verifiedTargets[$target] = true;
+            } finally {
+                self::$isAutoMigrating = false;
+            }
+        }
     }
 
     /**

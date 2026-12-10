@@ -148,6 +148,16 @@ class Tenant extends Model
         return $this->hasMany(Expense::class, 'cabinet_id');
     }
 
+    public function stockItems(): HasMany
+    {
+        return $this->hasMany(StockItem::class, 'cabinet_id');
+    }
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class, 'cabinet_id');
+    }
+
     public function chatConversations(): HasMany
     {
         return $this->hasMany(ChatConversation::class, 'cabinet_id');
@@ -213,6 +223,11 @@ class Tenant extends Model
     public function canViewAccounting(): bool
     {
         return PlanLimits::canViewAccounting($this->effectivePlan());
+    }
+
+    public function canManageStock(): bool
+    {
+        return PlanLimits::canManageStock($this->effectivePlan());
     }
 
     public function canManageLabOrders(): bool

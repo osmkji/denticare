@@ -6,6 +6,7 @@ use App\Traits\BelongsToCabinet;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Expense extends Model
 {
@@ -35,6 +36,7 @@ class Expense extends Model
     protected $appends = [
         'receipt_url',
         'receipt_is_pdf',
+        'is_stock_expense',
     ];
 
     public const CATEGORIES = [
@@ -106,6 +108,24 @@ class Expense extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class, 'expense_id');
+    }
+
+    public function getIsStockExpenseAttribute(): bool
+    {
+        if ($this->relationLoaded('stockMovements')) {
+            return $this->stockMovements->isNotEmpty();
+        }
+
+        if (isset($this->attributes['stock_movements_count'])) {
+            return (int) $this->attributes['stock_movements_count'] > 0;
+        }
+
+        return str_starts_with((string) $this->title, 'Achat Stock :');
     }
 
     public function getReceiptUrlAttribute(): ?string

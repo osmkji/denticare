@@ -15,6 +15,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PdfController;
 use App\Http\Controllers\PrescriptionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StockController;
 use App\Http\Controllers\TeamMemberController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -79,6 +80,13 @@ Route::middleware(['auth', 'verified', 'active', 'cabinet'])->group(function () 
     Route::get('/accounting/expenses/{expense}/receipt', [AccountingController::class, 'downloadReceipt'])->name('accounting.expenses.receipt');
     Route::get('/accounting/export-csv', [AccountingController::class, 'exportCsv'])->name('accounting.export-csv');
     Route::get('/accounting/export-pdf', [AccountingController::class, 'exportPdf'])->name('accounting.export-pdf');
+
+    // Gestion de Stock Dentaire (Pro / Clinic + permission can_manage_stock)
+    Route::get('/stock', [StockController::class, 'index'])->name('stock.index');
+    Route::post('/stock', [StockController::class, 'store'])->name('stock.store');
+    Route::post('/stock/seed-defaults', [StockController::class, 'seedDefaults'])->name('stock.seed-defaults');
+    Route::post('/stock/{stockItem}/movement', [StockController::class, 'storeMovement'])->name('stock.movement');
+    Route::delete('/stock/{stockItem}', [StockController::class, 'destroy'])->name('stock.destroy');
 
     // Ordonnances Médicales & Médicaments
     Route::get('/medications', [PrescriptionController::class, 'medications'])->name('medications.index');

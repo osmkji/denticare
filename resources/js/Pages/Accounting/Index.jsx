@@ -714,8 +714,19 @@ export default function AccountingIndex({
                                                             {formatDate(exp.expense_date)}
                                                         </td>
                                                         <td className="py-3 px-4">
-                                                            <div className="font-extrabold text-slate-900 dark:text-white">
-                                                                {exp.title}
+                                                            <div className="flex flex-wrap items-center gap-2">
+                                                                <span className="font-extrabold text-slate-900 dark:text-white">
+                                                                    {exp.title}
+                                                                </span>
+                                                                {exp.is_stock_expense && (
+                                                                    <Link
+                                                                        href={route('stock.index')}
+                                                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800 hover:bg-teal-200 dark:hover:bg-teal-900/70 transition"
+                                                                        title={t('Achat généré depuis la Gestion de Stock')}
+                                                                    >
+                                                                        📦 {t('Stock')}
+                                                                    </Link>
+                                                                )}
                                                             </div>
                                                             <div className="text-[11px] text-slate-400 flex items-center gap-2">
                                                                 {exp.supplier_name && <span>🏢 {exp.supplier_name}</span>}
@@ -878,8 +889,15 @@ export default function AccountingIndex({
                                                             </span>
                                                         </td>
                                                         <td className="py-3 px-4">
-                                                            <div className="font-bold text-slate-900 dark:text-white">
-                                                                {mov.type === 'in' ? t(mov.label) : mov.label}
+                                                            <div className="flex flex-wrap items-center gap-2">
+                                                                <span className="font-bold text-slate-900 dark:text-white">
+                                                                    {mov.type === 'in' ? t(mov.label) : mov.label}
+                                                                </span>
+                                                                {mov.is_stock_expense && (
+                                                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                                                                        📦 {t('Stock')}
+                                                                    </span>
+                                                                )}
                                                             </div>
                                                             <div className="text-[11px] text-slate-400">
                                                                 {mov.third_party} {mov.reference ? `• #${mov.reference}` : ''}

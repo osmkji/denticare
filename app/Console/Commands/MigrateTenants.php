@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Tenant;
 use App\Services\TenantDatabaseManager;
+use Database\Seeders\MoroccanStockSeeder;
 use Illuminate\Console\Command;
 
 class MigrateTenants extends Command
@@ -13,7 +14,7 @@ class MigrateTenants extends Command
      *
      * @var string
      */
-    protected $signature = 'tenants:migrate {--tenant= : ID spécifique du cabinet à migrer} {--seed : Seed les médicaments marocains après migration}';
+    protected $signature = 'tenants:migrate {--tenant= : ID spécifique du cabinet à migrer} {--seed : Seed les médicaments marocains après migration} {--seed-stock : Seed le catalogue initial de stock dentaire marocain}';
 
     /**
      * The console command description.
@@ -29,6 +30,7 @@ class MigrateTenants extends Command
     {
         $tenantId = $this->option('tenant');
         $shouldSeed = (bool) $this->option('seed');
+        $shouldSeedStock = (bool) $this->option('seed-stock');
 
         $query = Tenant::query();
         if ($tenantId) {
@@ -45,6 +47,9 @@ class MigrateTenants extends Command
         foreach ($tenants as $tenant) {
             $this->info("Migration de la base du cabinet #{$tenant->id} ({$tenant->name})...");
             $manager->provisionTenant($tenant, seedMedications: $shouldSeed, useTestTemplate: false);
+            if ($shouldSeedStock) {
+                Tenant::runAs($tenant, fn () => MoroccanStockSeeder::seedForCabinet($tenant->id));
+            }
             $this->line("✅ Base [{$tenant->database_name}] à jour.");
         }
 

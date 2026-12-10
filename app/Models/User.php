@@ -163,6 +163,7 @@ class User extends Authenticatable
             'view_global_revenue' => false,
             'view_clinical_notes' => false,
             'can_view_accounting' => false,
+            'can_manage_stock' => false,
         ];
     }
 
@@ -238,5 +239,10 @@ class User extends Authenticatable
     public function canViewAccounting(): bool
     {
         return $this->hasPermission('can_view_accounting');
+    }
+
+    public function canManageStock(): bool
+    {
+        return $this->hasPermission('can_manage_stock');
     }
 }

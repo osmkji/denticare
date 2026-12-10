@@ -634,6 +634,8 @@ class DentiCareSeeder extends Seeder
                     ],
                 ],
             ]);
+            // 13. Catalogue initial de stock dentaire (Maroc)
+            MoroccanStockSeeder::seedForCabinet($cabinet->id);
         });
     }
 }

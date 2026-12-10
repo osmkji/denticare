@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Expense;
 use App\Models\Patient;
 use App\Models\Payment;
+use App\Models\StockMovement;
 use App\Services\PdfBrandingService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -75,6 +76,7 @@ class AccountingController extends Controller
         // Mode Assistante : strictement limité au Journal de Caisse & saisie d'espèces
         if ($isCashOnlyMode) {
             $cashExpenses = Expense::with('creator:id,name')
+                ->withCount('stockMovements')
                 ->where('payment_method', 'especes')
                 ->whereDate('expense_date', $cashDate)
                 ->orderByDesc('expense_date')
@@ -116,6 +118,7 @@ class AccountingController extends Controller
         $receivables = $this->buildUnpaidReceivablesData();
 
         $expensesQuery = Expense::with('creator:id,name')
+            ->withCount('stockMovements')
             ->whereBetween('expense_date', [$start->toDateString(), $end->toDateString()]);
 
         if ($categoryFilter !== 'all' && array_key_exists($categoryFilter, Expense::CATEGORIES)) {
@@ -281,6 +284,8 @@ class AccountingController extends Controller
         }
 
         $title = $expense->title;
+
+        StockMovement::where('expense_id', $expense->id)->update(['expense_id' => null]);
         $expense->delete();
 
         if ($request->wantsJson() && ! $request->header('X-Inertia')) {
@@ -533,6 +538,7 @@ class AccountingController extends Controller
             ->get();
 
         $dayCashExpenses = Expense::with('creator:id,name')
+            ->withCount('stockMovements')
             ->where('payment_method', 'especes')
             ->whereDate('expense_date', $dateString)
             ->orderBy('created_at')
@@ -556,6 +562,7 @@ class AccountingController extends Controller
                 'recorded_by' => $payment->recordedBy?->name ?? '—',
                 'receipt_url' => null,
                 'receipt_is_pdf' => false,
+                'is_stock_expense' => false,
             ];
         }
 
@@ -575,6 +582,7 @@ class AccountingController extends Controller
                 'recorded_by' => $expense->creator?->name ?? '—',
                 'receipt_url' => $expense->receipt_url,
                 'receipt_is_pdf' => $expense->receipt_is_pdf,
+                'is_stock_expense' => $expense->is_stock_expense,
             ];
         }
 
